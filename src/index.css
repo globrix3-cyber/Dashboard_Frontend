@@ -72,8 +72,12 @@ body {
   background: var(--warm-white);
 }
 
-/* Slim scrollbars only for scroll boxes inside the page (menus, lists, panels). The page's own
-   scrollbar is left native: styling it makes Safari/macOS show a permanent strip down the right edge. */
+/* Page scrollbar: thin, with a cream track that blends into the page (Chrome/Edge/Firefox on Windows).
+   Done with the standard properties, not ::-webkit-scrollbar, because styling the page's scrollbar that
+   way makes Safari/macOS show a permanent strip down the right edge; Safari keeps its overlay scrollbar. */
+html { scrollbar-width: thin; scrollbar-color: #CDB89E #FDF9F1; }
+
+/* Slim scrollbars for scroll boxes inside the page (menus, lists, panels). */
 body *::-webkit-scrollbar { width: 5px; height: 5px; }
 body *::-webkit-scrollbar-track { background: transparent; }
 body *::-webkit-scrollbar-thumb { background: var(--saffron-mid); border-radius: 3px; }
