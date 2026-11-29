@@ -42,6 +42,7 @@ const {
   AdminCompaniesPage,
   AdminVerificationsPage,
   AdminReportsPage,
+  AdminEnquiriesPage,
 } = AdminPages || {};
 
 const {
@@ -242,6 +243,11 @@ export const routeConfig = [
   {
     path:    "/admin-dashboard/reports",
     element: withLayout(AdminReportsPage),
+    roles:   [ROLES.ADMIN],
+  },
+  {
+    path:    "/admin-dashboard/enquiries",
+    element: withLayout(AdminEnquiriesPage),
     roles:   [ROLES.ADMIN],
   },
 ];

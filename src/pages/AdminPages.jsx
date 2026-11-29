@@ -8,7 +8,7 @@ import {
   Users, Building2, ShoppingBag,
   ShieldCheck, Search, CheckCircle2, XCircle,
   Eye, Ban, ArrowLeft, TrendingUp, MapPin, Download,
-  Package, DollarSign, Loader2, X, ClipboardList,
+  Package, DollarSign, Loader2, X, ClipboardList, Mail,
 } from 'lucide-react';
 import { formatDate } from '../utils/helpers';
 import { toCsv, downloadCsv, todayStamp, csvDate } from '../utils/csv';
@@ -658,5 +658,146 @@ export function AdminReportsPage() {
   );
 }
 
-const AdminPages = { AdminUsersPage, AdminCompaniesPage, AdminVerificationsPage, AdminReportsPage };
+/* ══════════════════════ ADMIN ENQUIRIES PAGE (Contact us form) ══════════ */
+const ENQUIRY_STATUS = {
+  new:     { label: 'New',     color: '#FDF9F1', bg: '#C8792C' },
+  replied: { label: 'Replied', color: C.navy,    bg: C.navyLt  },
+  closed:  { label: 'Closed',  color: C.muted,   bg: C.cream   },
+};
+
+export function AdminEnquiriesPage() {
+  const navigate = useNavigate();
+  const [filter, setFilter]     = useState('new');
+  const [actingId, setActingId] = useState(null);
+  const [search, setSearch]     = useState('');
+  const { data: raw, loading, error, refetch } = useFetchData(() => api.admin.getEnquiries());
+  const all = Array.isArray(raw) ? raw : [];
+
+  const counts = { all: all.length, new: 0, replied: 0, closed: 0 };
+  all.forEach(e => { counts[e.status] = (counts[e.status] || 0) + 1; });
+  const q = search.trim().toLowerCase();
+  const shown = all
+    .filter(e => filter === 'all' || e.status === filter)
+    .filter(e => !q || [e.first_name, e.surname, e.email, e.phone, e.message].some(v => (v || '').toLowerCase().includes(q)));
+
+  const setStatus = async (id, status) => {
+    setActingId(id);
+    try {
+      await api.admin.updateEnquiry(id, status);
+      toast.success(status === 'replied' ? 'Marked as replied' : status === 'closed' ? 'Enquiry closed' : 'Moved back to new');
+      refetch();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  const handleExport = () => {
+    const csv = toCsv(shown, [
+      { header: 'Date',          value: e => csvDate(e.created_at) },
+      { header: 'First name',    value: e => e.first_name },
+      { header: 'Surname',       value: e => e.surname || '' },
+      { header: 'Email',         value: e => e.email },
+      { header: 'Phone',         value: e => e.phone || '' },
+      { header: 'May we call',   value: e => (e.call_consent ? 'Yes' : 'No') },
+      { header: 'Status',        value: e => e.status },
+      { header: 'Message',       value: e => e.message },
+    ]);
+    downloadCsv(`globrixa-enquiries-${todayStamp()}.csv`, csv);
+    toast.success(`Exported ${shown.length} enquiries`);
+  };
+
+  const smallBtn = { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 3, fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', fontFamily: "'DM Sans', sans-serif", boxSizing: 'border-box' };
+
+  return (
+    <div style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+      <PageHeader
+        title="Enquiries"
+        subtitle="Messages sent through the Contact us page — newest first"
+        onBack={() => navigate('/admin-dashboard')}
+        action={
+          <button className="gx-btn-gold" onClick={handleExport} disabled={loading || !shown.length}
+            style={{ ...smallBtn, padding: '10px 18px', background: C.navy, color: '#FDF9F1', border: 'none', opacity: loading || !shown.length ? 0.5 : 1, cursor: loading || !shown.length ? 'not-allowed' : 'pointer' }}>
+            <Download size={13} /> Export CSV
+          </button>
+        }
+      />
+
+      <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap', alignItems: 'center' }}>
+        {[['new', 'New'], ['replied', 'Replied'], ['closed', 'Closed'], ['all', 'All']].map(([key, label]) => (
+          <button key={key} className="gx-btn-gold" onClick={() => setFilter(key)} style={{
+            display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', borderRadius: 3,
+            background: filter === key ? C.navy : '#FDF9F1', color: filter === key ? '#FDF9F1' : C.inkSoft,
+            border: `1.5px solid ${filter === key ? C.navy : C.borderSoft}`, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+          }}>
+            {label}
+            <span style={{ padding: '1px 7px', borderRadius: 100, fontSize: 10, fontWeight: 700, background: filter === key ? 'rgba(253,249,241,0.25)' : C.navyLt, color: filter === key ? '#FDF9F1' : C.navy }}>
+              {counts[key] || 0}
+            </span>
+          </button>
+        ))}
+        <SearchBar value={search} onChange={setSearch} placeholder="Search name, email, phone or message…" />
+      </div>
+
+      {loading ? <Spinner /> : error ? (
+        <EmptyState icon={Mail} title="Could not load enquiries" desc={typeof error === 'string' ? error : 'Please refresh the page'} />
+      ) : shown.length === 0 ? (
+        <EmptyState icon={Mail} title="No enquiries here" desc={filter === 'new' ? 'You are all caught up — new Contact us messages will appear here.' : 'Nothing to show for this filter'} />
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {shown.map(e => {
+            const name = [e.first_name, e.surname].filter(Boolean).join(' ');
+            const st = ENQUIRY_STATUS[e.status] || ENQUIRY_STATUS.new;
+            const busy = actingId === e.id;
+            const replyHref = `mailto:${e.email}?subject=${encodeURIComponent('Re: your Globrixa enquiry')}&body=${encodeURIComponent(`Hi ${e.first_name},\n\n\n\n— Team Globrixa\n\n> ${e.message.replace(/\n/g, '\n> ')}`)}`;
+            return (
+              <article key={e.id} style={{ background: '#FDF9F1', borderRadius: 6, border: `1.5px solid ${e.status === 'new' ? '#C8792C55' : C.borderSoft}`, padding: '20px 24px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 700, fontSize: 15, color: C.ink }}>{name}</span>
+                      <span style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 100, background: st.bg, color: st.color }}>{st.label}</span>
+                    </div>
+                    <div style={{ fontSize: 13, color: C.muted, marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
+                      <a href={`mailto:${e.email}`} style={{ color: C.navy }}>{e.email}</a>
+                      {e.phone && <a href={`tel:${e.phone.replace(/[^+\d]/g, '')}`} style={{ color: C.navy }}>{e.phone}</a>}
+                      <span>{e.call_consent ? 'OK to call' : 'Reply by email'}</span>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>
+                    {new Date(e.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                  </div>
+                </div>
+                <p style={{ margin: '14px 0 16px', fontSize: 14, lineHeight: 1.6, color: C.inkSoft, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{e.message}</p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a className="gx-btn-gold" href={replyHref} style={{ ...smallBtn, background: C.navy, color: '#FDF9F1', border: `1.5px solid ${C.navy}` }}>
+                    <Mail size={13} /> Reply by email
+                  </a>
+                  {e.status !== 'replied' && (
+                    <button className="gx-btn-gold" disabled={busy} onClick={() => setStatus(e.id, 'replied')} style={{ ...smallBtn, background: '#FDF9F1', color: C.navy, border: `1.5px solid ${C.borderSoft}`, opacity: busy ? 0.6 : 1 }}>
+                      <CheckCircle2 size={13} /> Mark replied
+                    </button>
+                  )}
+                  {e.status !== 'closed' && (
+                    <button className="gx-btn-gold" disabled={busy} onClick={() => setStatus(e.id, 'closed')} style={{ ...smallBtn, background: '#FDF9F1', color: C.navy, border: `1.5px solid ${C.borderSoft}`, opacity: busy ? 0.6 : 1 }}>
+                      <X size={13} /> Close
+                    </button>
+                  )}
+                  {e.status !== 'new' && (
+                    <button className="gx-btn-gold" disabled={busy} onClick={() => setStatus(e.id, 'new')} style={{ ...smallBtn, background: '#FDF9F1', color: C.muted, border: `1.5px solid ${C.borderSoft}`, opacity: busy ? 0.6 : 1 }}>
+                      Move to new
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const AdminPages = { AdminUsersPage, AdminCompaniesPage, AdminVerificationsPage, AdminReportsPage, AdminEnquiriesPage };
 export default AdminPages;

@@ -315,6 +315,7 @@ export default function AdminDashboard() {
         <Panel title="Quick Actions">
           <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {[
+              { icon: Mail,        label: 'Contact Enquiries', path: '/admin-dashboard/enquiries',     color: C.saffron },
               { icon: ShieldCheck, label: 'Review KYC Queue',  path: '/admin-dashboard/verifications', color: C.gold    },
               { icon: Users,       label: 'Manage Users',      path: '/admin-dashboard/users',         color: C.navy    },
               { icon: Building2,   label: 'Company Directory', path: '/admin-dashboard/companies',     color: C.emerald },

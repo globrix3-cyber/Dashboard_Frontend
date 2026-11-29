@@ -278,6 +278,7 @@ export const api = {
   // Signed params for direct browser → Cloudinary uploads (see utils/imageUpload.js)
   getUploadSignature: (opts = {}) => post('/api/uploads/signature', opts),
   subscribeNewsletter: (email) => post('/api/newsletter/subscribe', { email }),
+  sendContactEnquiry:  (body)  => post('/api/contact', body),
   getProducts:   (params = {}) => get(`/api/products?${new URLSearchParams(params)}`),
   getProduct:    (id)          => get(`/api/products/${seg(id)}`),
   createProduct: (body)        => post('/api/products', body),
@@ -334,6 +335,9 @@ export const api = {
     getStats:         ()            => get('/api/admin/stats'),
     // Resolves to the subscriber array [{ email, created_at }] (get() unwraps json.data)
     getNewsletterSubscribers: ()    => get('/api/newsletter/subscribers'),
+    // Contact us enquiries (resolves to the array; newest first)
+    getEnquiries:     ()            => get('/api/contact/enquiries?limit=500'),
+    updateEnquiry:    (id, status)  => patch(`/api/contact/enquiries/${seg(id)}`, { status }),
   },
 };
 

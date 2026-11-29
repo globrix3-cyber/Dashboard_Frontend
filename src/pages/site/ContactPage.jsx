@@ -4,6 +4,7 @@ import SiteLayout from './SiteLayout';
 import usePageMeta from '../../hooks/usePageMeta';
 import { toggleLogin } from '../../features/auth/authSlice';
 import { COUNTRY_CODES } from './contact/countryCodes';
+import { api } from '../../services/api';
 import './siteBase.css';
 import './contact/contact.css';
 
@@ -118,8 +119,8 @@ function WorkshopFilm() {
   );
 }
 
-// Enquiry form: drafts an email to support (as the reference does) and offers a
-// copy-the-message fallback when no email app opens. Nothing is stored server-side.
+// Enquiry form: sends the enquiry to Globrixa (saved for the team and emailed to support).
+// If sending fails, the visitor can copy the message and email it instead.
 function EnquiryForm() {
   const formRef     = useRef(null);
   const phoneRef    = useRef(null);
@@ -130,6 +131,8 @@ function EnquiryForm() {
   const [message, setMessage]   = useState('');
   const [showCopy, setShowCopy] = useState(false);
   const [fallback, setFallback] = useState(false);
+  const [sending, setSending]   = useState(false);
+  const [sent, setSent]         = useState(false);
 
   const updateCallRequirement = () => {
     const phone = phoneRef.current, consent = consentRef.current;
@@ -140,25 +143,49 @@ function EnquiryForm() {
   };
   useEffect(updateCallRequirement, []);
 
-  const onSubmit = e => {
+  const onSubmit = async e => {
     e.preventDefault();
     const form = formRef.current, phone = phoneRef.current, consent = consentRef.current;
     for (const el of form.querySelectorAll('[required]')) {
       el.setCustomValidity(el.value.trim() ? '' : (el === phone && consent.checked ? CALL_REQUIRED : 'Please complete this field.'));
     }
-    if (!form.reportValidity()) return;
+    if (sending || !form.reportValidity()) return;
     const data = new FormData(form);
     const name = [data.get('firstName'), data.get('surname')].map(p => String(p || '').trim()).filter(Boolean).join(' ');
     const email = String(data.get('email') || '').trim();
     const national = String(data.get('phone') || '').trim();
     const code = String(data.get('countryCode') || '').split('|')[0].trim();
     const phoneText = national ? (national.startsWith('+') ? national : `${code} ${national}`) : '';
-    const permission = data.get('callConsent') === 'yes' ? 'Yes — about this enquiry only' : 'No — please reply by email';
-    const body = `GLOBRIXA CONTACT ENQUIRY\n\nName: ${name}\nEmail: ${email}${phoneText ? `\nPhone: ${phoneText}` : ''}\nPermission to call: ${permission}\n\n${String(data.get('message') || '').trim()}`;
+    const consent_ = data.get('callConsent') === 'yes';
+    const permission = consent_ ? 'Yes — about this enquiry only' : 'No — please reply by email';
+    const text = String(data.get('message') || '').trim();
+    const body = `GLOBRIXA CONTACT ENQUIRY\n\nName: ${name}\nEmail: ${email}${phoneText ? `\nPhone: ${phoneText}` : ''}\nPermission to call: ${permission}\n\n${text}`;
     setMessage(body);
-    setStatus(`Review and send the draft in your email app. If it does not open, copy your message and email ${EMAIL}.`);
-    setShowCopy(true);
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Globrixa enquiry — ${name}`)}&body=${encodeURIComponent(body)}`;
+    setShowCopy(false);
+    setFallback(false);
+    setSending(true);
+    setStatus('Sending…');
+    try {
+      await api.sendContactEnquiry({
+        first_name: String(data.get('firstName') || '').trim(),
+        surname: String(data.get('surname') || '').trim(),
+        email,
+        phone: phoneText,
+        call_consent: consent_,
+        message: text,
+        website: String(data.get('website') || ''),
+      });
+      form.reset();
+      setCount(0);
+      updateCallRequirement();
+      setSent(true);
+      setStatus('');
+    } catch (err) {
+      setStatus(`${err?.message || 'Your message could not be sent.'} You can also copy your message and email ${EMAIL}.`);
+      setShowCopy(true);
+    } finally {
+      setSending(false);
+    }
   };
 
   const onInput = e => {
@@ -178,6 +205,18 @@ function EnquiryForm() {
       requestAnimationFrame(() => { fallbackRef.current?.focus(); fallbackRef.current?.select(); });
     }
   };
+
+  if (sent) {
+    return (
+      <div className="simple-contact-form contact-sent" role="status" aria-live="polite">
+        <div className="contact-form-intro">
+          <h2>Thank you — message received.</h2>
+          <p>Our team will get back to you shortly, usually within one working day.</p>
+        </div>
+        <button className="simple-contact-submit" type="button" onClick={() => setSent(false)}>Send another message</button>
+      </div>
+    );
+  }
 
   return (
     <form ref={formRef} id="contactForm" className="simple-contact-form" onSubmit={onSubmit} onInput={onInput} aria-labelledby="contact-form-title">
@@ -214,7 +253,13 @@ function EnquiryForm() {
           <span>I give Globrixa permission to call me about this enquiry.</span>
         </label>
       </div>
-      <button className="simple-contact-submit" type="submit">Send enquiry</button>
+      {/* Honeypot: hidden from people; bots that fill it are ignored by the server. */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+        style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }} />
+      <button className="simple-contact-submit" type="submit" disabled={sending} aria-busy={sending}
+        style={sending ? { opacity: 0.7, cursor: 'wait' } : undefined}>
+        {sending ? 'Sending…' : 'Send enquiry'}
+      </button>
       <p id="contactStatus" className="simple-contact-status" role="status" aria-live="polite">{status}</p>
       <button id="contactCopy" className="simple-contact-copy" type="button" hidden={!showCopy} onClick={onCopy}>Copy message instead</button>
       <textarea ref={fallbackRef} id="contactCopyFallback" aria-label="Your message, ready to copy" readOnly hidden={!fallback} value={message} />
