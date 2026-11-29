@@ -72,9 +72,11 @@ body {
   background: var(--warm-white);
 }
 
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: var(--cream); }
-::-webkit-scrollbar-thumb { background: var(--saffron-mid); border-radius: 3px; }
+/* Slim scrollbars only for scroll boxes inside the page (menus, lists, panels). The page's own
+   scrollbar is left native: styling it makes Safari/macOS show a permanent strip down the right edge. */
+body *::-webkit-scrollbar { width: 5px; height: 5px; }
+body *::-webkit-scrollbar-track { background: transparent; }
+body *::-webkit-scrollbar-thumb { background: var(--saffron-mid); border-radius: 3px; }
 
 /* ── Typography ──────────────────────────────────────────────────────────── */
 /* Client type system: headings in Canela Light 300 (Cormorant Garamond only for the GLOBRIXA wordmark). */
