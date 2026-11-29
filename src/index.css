@@ -72,10 +72,10 @@ body {
   background: var(--warm-white);
 }
 
-/* Page scrollbar: thin, with a cream track that blends into the page (Chrome/Edge/Firefox on Windows).
-   Done with the standard properties, not ::-webkit-scrollbar, because styling the page's scrollbar that
-   way makes Safari/macOS show a permanent strip down the right edge; Safari keeps its overlay scrollbar. */
-html { scrollbar-width: thin; scrollbar-color: #CDB89E #FDF9F1; }
+/* The page's own scrollbar is hidden (client request): the page still scrolls with wheel, trackpad,
+   touch and keyboard, but no bar or strip shows down the right edge in any browser. */
+html, .gx-page-scroll { scrollbar-width: none; }
+html::-webkit-scrollbar, body .gx-page-scroll::-webkit-scrollbar { display: none; }
 
 /* Slim scrollbars for scroll boxes inside the page (menus, lists, panels). */
 body *::-webkit-scrollbar { width: 5px; height: 5px; }

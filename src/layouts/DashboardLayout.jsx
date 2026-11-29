@@ -424,7 +424,7 @@ export default function DashboardLayout({ children, fullBleed = false }) {
     <div style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: CREAM }}>
       {/* Guests browsing the catalogue see exactly the homepage header (Sign in / Create account). */}
       {role === 'guest' ? <div style={{ flexShrink: 0 }}><LandingNavbar /></div> : <TopBar role={role} />}
-      <main style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+      <main className="gx-page-scroll" style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: '1 0 auto' }}>
           {fullBleed ? children : (
             <div style={{ maxWidth: 1440, margin: '0 auto', padding: `28px ${hPad}px 48px` }}>
