@@ -146,7 +146,9 @@ export default function App() {
   // ── 4. Role-based redirect guard ────────────────────────────────────────
   // Decided during render too, so a page the role may not open is never mounted
   // (it would otherwise fire its API calls and get 403s before the redirect).
-  const redirectTo = roleRedirect(userRole, location.pathname);
+  // On a fresh page load the store is filled from localStorage one effect later, so read it directly too.
+  const knownRole  = userRole || (localStorage.getItem("token") ? localStorage.getItem("role") : null);
+  const redirectTo = roleRedirect(knownRole, location.pathname);
   useEffect(() => {
     if (redirectTo) navigate(redirectTo, { replace: true });
   }, [redirectTo, navigate]);
