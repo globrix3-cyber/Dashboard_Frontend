@@ -26,6 +26,22 @@ const GUEST_BROWSABLE_PREFIXES = [
 const isGuestBrowsable = (path) =>
   path === '/' || GUEST_BROWSABLE_PREFIXES.some(p => path === p || path.startsWith(p + '/'));
 
+// Keep in sync with GUEST_BROWSABLE_PREFIXES (minus the catalogue, which signed-in roles reach via their own routes).
+const PUBLIC_PATHS = ["/about", "/blog", "/careers", "/contact", "/privacy", "/terms", "/help", "/our-story", "/policies", "/shipping", "/faqs"];
+
+// Where a signed-in user must be sent instead of this path, or null if they may stay.
+function roleRedirect(userRole, pathname) {
+  if (!userRole) return null;
+  const currentPath   = pathname.replace(/\/+$/, "");
+  const dashboardPath = DASHBOARD_ROUTES[userRole];
+  if (PUBLIC_PATHS.some((p) => currentPath === p || currentPath.startsWith(p + "/"))) return null;
+  if (currentPath === "") return dashboardPath;
+  const allowed = allowedPathsByRole[userRole] || [];
+  const isAllowed = allowed.some((p) =>
+    p.includes(":") ? new RegExp("^" + p.replace(/:[^/]+/g, "[^/]+") + "$").test(currentPath) : p === currentPath);
+  return isAllowed ? null : dashboardPath;
+}
+
 export default function App() {
   const dispatch  = useDispatch();
   const navigate  = useNavigate();
@@ -128,33 +144,12 @@ export default function App() {
   }, [token, userRole]);
 
   // ── 4. Role-based redirect guard ────────────────────────────────────────
+  // Decided during render too, so a page the role may not open is never mounted
+  // (it would otherwise fire its API calls and get 403s before the redirect).
+  const redirectTo = roleRedirect(userRole, location.pathname);
   useEffect(() => {
-    if (!userRole) return;
-
-    const allowed       = allowedPathsByRole[userRole] || [];
-    const currentPath   = location.pathname.replace(/\/+$/, "");
-    const dashboardPath = DASHBOARD_ROUTES[userRole];
-
-    const isAllowed = allowed.some((p) => {
-      if (p.includes(":")) {
-        const regex = new RegExp("^" + p.replace(/:[^/]+/g, "[^/]+") + "$");
-        return regex.test(currentPath);
-      }
-      return p === currentPath;
-    });
-
-    // Keep in sync with GUEST_BROWSABLE_PREFIXES (minus the catalogue, which signed-in roles reach via their own routes).
-    const PUBLIC_PATHS = ['/about', '/blog', '/careers', '/contact', '/privacy', '/terms', '/help', '/our-story', '/policies', '/shipping', '/faqs'];
-    const isPublic = PUBLIC_PATHS.some(p => currentPath === p || currentPath.startsWith(p + '/'));
-
-    if (isPublic) return; // always allow public pages regardless of role
-
-    if (currentPath === "" || currentPath === "/") {
-      navigate(dashboardPath, { replace: true });
-    } else if (!isAllowed) {
-      navigate(dashboardPath, { replace: true });
-    }
-  }, [userRole, location.pathname, navigate]);
+    if (redirectTo) navigate(redirectTo, { replace: true });
+  }, [redirectTo, navigate]);
 
   // ── 5. Called by LoginModal after successful login / register ────────────
   // If the session expired mid-task, return to the saved path (preserving the
@@ -167,6 +162,7 @@ export default function App() {
 
   return (
     <>
+      {redirectTo ? null : (
       <Routes>
         {routeConfig.map(({ path, element }) => (
           <Route key={path} path={path} element={element} />
@@ -191,6 +187,7 @@ export default function App() {
           }
         />
       </Routes>
+      )}
 
       {/* Login Modal — onSubmit triggers post-auth navigation */}
       {showLogin && <LoginModal onSubmit={handleAuthSuccess} />}
