@@ -112,7 +112,7 @@ export default function LoginModal({ onSubmit }) {
     scheduleProactiveRefresh();
     dispatch(toggleLogin(false));
     onSubmit?.(userRole, userName, token);
-    toast.success(`Welcome, ${userName}! 🇮🇳`);
+    toast.success(`Welcome, ${userName}!`);
   };
 
   const handleResendOtp = async () => {
