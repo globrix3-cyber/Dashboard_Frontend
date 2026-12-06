@@ -3,10 +3,10 @@ import { useLandingBreakpoint } from '../../hooks/useBreakpoint';
 
 const MOCHA = '#5B4632';
 const BENEFITS = [
-  { img: '/images/v4/benefits-discovery.png', lines: ['Discover distinctive', 'products'] },
+  { img: '/images/v4/benefits-discovery.webp', lines: ['Discover distinctive', 'products'] },
   // The reference thickens the handshake strokes slightly so it matches the other two icons.
-  { img: '/images/v4/benefits-trade.png',     lines: ['Made for', 'trade buyers'], filter: `drop-shadow(.45px 0 0 ${MOCHA}) drop-shadow(-.45px 0 0 ${MOCHA}) drop-shadow(0 .35px 0 ${MOCHA})` },
-  { img: '/images/v4/benefits-enquiry.png',   lines: ['Source quality', 'products'] },
+  { img: '/images/v4/benefits-trade.webp',     lines: ['Made for', 'trade buyers'], filter: `drop-shadow(.45px 0 0 ${MOCHA}) drop-shadow(-.45px 0 0 ${MOCHA}) drop-shadow(0 .35px 0 ${MOCHA})` },
+  { img: '/images/v4/benefits-enquiry.webp',   lines: ['Source quality', 'products'] },
 ];
 
 // Mirrors the reference #trade-benefits rules: a 3-column grid inside a 4.3% gutter

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useLandingBreakpoint } from '../../hooks/useBreakpoint';
 
 const SERIF       = "'Canela', 'Cormorant Garamond', Georgia, serif";
-const LEFT_IMAGE  = '/images/v3/retailer-shop-cottonbro.jpg';
-const RIGHT_IMAGE = '/images/v3/retailer-packing-kampus.jpg';
+const LEFT_IMAGE  = '/images/v3/retailer-shop-cottonbro.webp';
+const RIGHT_IMAGE = '/images/v3/retailer-packing-kampus.webp';
 
 // Mirrors the reference #for-retailers rules: above 760px an 8:3 band with three
 // columns (1fr 1.05fr 1fr, 3% gap) and fluid type; on phones the copy sits on top

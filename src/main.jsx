@@ -7,6 +7,15 @@ import ErrorBoundary from './components/ErrorBoundary';
 import App from './App';
 import { initMonitoring } from './utils/monitoring';
 
+// After a new release the old page files are gone. If an open tab asks for one, reload once to get the new release.
+window.addEventListener('vite:preloadError', (event) => {
+  if (sessionStorage.getItem('gx-reloaded-for-update')) return;
+  sessionStorage.setItem('gx-reloaded-for-update', '1');
+  event.preventDefault();
+  window.location.reload();
+});
+window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem('gx-reloaded-for-update'), 10000));
+
 initMonitoring();
 
 ReactDOM.createRoot(document.getElementById('root')).render(

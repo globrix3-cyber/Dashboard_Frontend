@@ -177,7 +177,7 @@ export default function AboutPage() {
       <style>{CSS}</style>
       <div className="gx-about">
         <section className="ab-banner" aria-labelledby="about-title">
-          <img src="/images/v4/about-woven-woodwork.jpg" width="1793" height="877" fetchPriority="high" decoding="async"
+          <img src="/images/v4/about-woven-woodwork.webp" width="1793" height="877" fetchPriority="high" decoding="async"
             alt="Artisan weaving the seat of a wooden chair beside a hand plane and wood shavings" />
           <h1 id="about-title">ABOUT US</h1>
         </section>
@@ -200,7 +200,7 @@ export default function AboutPage() {
               <p className="ab-note-sign">Team Globrixa</p>
             </div>
             <div className="ab-note-image">
-              <img src="/images/v3/furniture-design-workspace-edited.jpg" width="1200" height="1200" loading="lazy" decoding="async"
+              <img src="/images/v3/furniture-design-workspace-edited.webp" width="1200" height="1200" loading="lazy" decoding="async"
                 alt="A furniture designer sketching an armchair alongside wood and fabric samples" />
             </div>
           </div>
@@ -222,7 +222,7 @@ export default function AboutPage() {
         <section className="ab-purpose" aria-label="Our mission and vision">
           <article className="ab-feature ab-mission" aria-labelledby="our-mission-title">
             <div className="ab-visual">
-              <img src="/images/about/mission-leather-shop.jpg" width="1600" height="1280" loading="lazy" decoding="async"
+              <img src="/images/about/mission-leather-shop.webp" width="1600" height="1280" loading="lazy" decoding="async"
                 alt="Smiling shopkeeper outside a leather goods shop displaying handmade shoes and bags" />
             </div>
             <div>
@@ -238,7 +238,7 @@ export default function AboutPage() {
               <p>We envision a future where skilled craftsmanship strengthens retail differentiation, supports lasting business partnerships and creates sustained opportunities for the makers behind every collection.</p>
             </div>
             <div className="ab-visual">
-              <img src="/images/about/vision-warm-living-room.jpg" width="1600" height="1020" loading="lazy" decoding="async"
+              <img src="/images/about/vision-warm-living-room.webp" width="1600" height="1020" loading="lazy" decoding="async"
                 alt="Warm contemporary living room with a brown sofa, sculptural coffee tables, woven rug and wooden accent chair" />
             </div>
           </article>
@@ -266,7 +266,7 @@ export default function AboutPage() {
         </section>
 
         <section className="ab-collage" aria-label="Woodcraft and the hands behind it">
-          <img src="/images/about/woodcraft-collage.jpg" width="2048" height="853" loading="lazy" decoding="async"
+          <img src="/images/about/woodcraft-collage.webp" width="2048" height="853" loading="lazy" decoding="async"
             alt="A collage of woodworkers shaping, joining and carving wood by hand" />
         </section>
       </div>

@@ -15,7 +15,7 @@ export default function AboutBanner() {
       position: 'relative', isolation: 'isolate', display: 'grid', placeItems: 'center', width: '100%', overflow: 'hidden', background: MOCHA,
       minHeight: m ? 440 : 420,
     }}>
-      <img src="/images/v4/about-woven-woodwork.jpg" alt="" loading="lazy" decoding="async"
+      <img src="/images/v4/about-woven-woodwork.webp" alt="" loading="lazy" decoding="async"
         style={{ position: 'absolute', inset: 0, zIndex: -2, width: '100%', height: '100%', objectFit: 'cover', objectPosition: m ? '43% center' : 'center' }} />
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: -1, background: 'linear-gradient(90deg, rgba(43,32,22,.46), rgba(43,32,22,.54), rgba(43,32,22,.46))' }} />
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, width: '100%', boxSizing: 'border-box', padding: m ? '36px 7%' : '40px 4%', textAlign: 'center' }}>

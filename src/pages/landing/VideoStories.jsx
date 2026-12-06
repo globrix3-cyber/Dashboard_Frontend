@@ -53,7 +53,7 @@ function Story({ story, m }) {
 
   return (
     <figure style={{ position: 'relative', margin: 0, aspectRatio: '9 / 16', borderRadius: 4, overflow: 'hidden', background: '#E3D5C1' }}>
-      <video ref={ref} src={`/videos/story-${story.id}.mp4`} poster={`/images/v4/story-${story.id}-poster.jpg`}
+      <video ref={ref} src={`/videos/story-${story.id}.mp4`} poster={`/images/v4/story-${story.id}-poster.webp`}
         muted loop playsInline preload="none" aria-label={`${story.label} video`}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onClick={toggle}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', cursor: 'pointer' }} />

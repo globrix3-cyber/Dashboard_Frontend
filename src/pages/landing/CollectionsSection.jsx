@@ -6,11 +6,11 @@ const SERIF = "'Canela', 'Cormorant Garamond', Georgia, serif";
 const INK   = '#5B4632';
 
 const COLLECTIONS = [
-  { name: 'Home & Living', img: '/images/v3/rustic-living-room-edited.jpg', to: '/products?category=Home%20%26%20Garden', pos: '30% center', alt: 'Warm living room with a rustic wooden coffee table' },
-  { name: 'Leather Bags',  img: '/images/v4/category-leather-bags.jpg',     to: '/products?search=leather%20bag', alt: 'Tan leather messenger bag' },
-  { name: 'Table Lamps',   img: '/images/v4/category-table-lamps.jpg',      to: '/products?search=lamp', alt: 'Table lamp with a pleated shade by a window' },
-  { name: 'Jewellery',     img: '/images/v3/category-jewellery.jpg',        to: '/products?search=jewel', alt: 'Gold necklace and earrings' },
-  { name: 'Coffee Tables', img: '/images/v3/newsletter-coffee-table.jpeg',  to: '/products?search=coffee%20table', alt: 'A solid wood coffee table in a bright living room' },
+  { name: 'Home & Living', img: '/images/v3/rustic-living-room-edited.webp', to: '/products?category=Home%20%26%20Garden', pos: '30% center', alt: 'Warm living room with a rustic wooden coffee table' },
+  { name: 'Leather Bags',  img: '/images/v4/category-leather-bags.webp',     to: '/products?search=leather%20bag', alt: 'Tan leather messenger bag' },
+  { name: 'Table Lamps',   img: '/images/v4/category-table-lamps.webp',      to: '/products?search=lamp', alt: 'Table lamp with a pleated shade by a window' },
+  { name: 'Jewellery',     img: '/images/v3/category-jewellery.webp',        to: '/products?search=jewel', alt: 'Gold necklace and earrings' },
+  { name: 'Coffee Tables', img: '/images/v3/newsletter-coffee-table.webp',  to: '/products?search=coffee%20table', alt: 'A solid wood coffee table in a bright living room' },
 ];
 
 function CollectionCard({ item, style, bp, big }) {

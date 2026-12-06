@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useLandingBreakpoint } from '../../hooks/useBreakpoint';
 
-const IMG_SRC = '/images/v4/hero-natural-chair.jpg';
+const IMG_SRC = '/images/v4/hero-natural-chair.webp';
 const IMG_ALT = 'Light wooden armchair, sideboard and table in a calm, sunlit room';
 const SERIF   = "'Canela', 'Cormorant Garamond', Georgia, serif";
 const MOCHA   = '#5B4632';

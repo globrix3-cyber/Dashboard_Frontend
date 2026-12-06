@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 
 const FILM   = '/videos/workshop-film.mp4';
-const POSTER = '/images/v4/workshop-film-poster.jpg';
+const POSTER = '/images/v4/workshop-film-poster.webp';
 
 // "The Process" workshop film, matched to the reference's CSS:
 // heading max-width 1152 centred, font clamp(36px, 4vw, 60px) (36px at <=760px),

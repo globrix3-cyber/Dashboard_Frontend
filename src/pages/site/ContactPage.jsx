@@ -18,7 +18,7 @@ const MAPS_LINK     = 'https://maps.app.goo.gl/3KtMCNrtySo5hrHM6';
 const MAP_EMBED     = 'https://www.google.com/maps?q=28.630255%2C77.317790&z=16&output=embed';
 const PHONES        = ['+91 8700076057', '+91 8796930822'];
 const FILM_SRC      = '/videos/workshop-film.mp4';
-const FILM_POSTER   = '/images/v4/workshop-film-poster.jpg';
+const FILM_POSTER   = '/images/v4/workshop-film-poster.webp';
 const MESSAGE_MAX   = 2500;
 const CALL_REQUIRED = 'Enter a phone number if you’d like us to call you.';
 

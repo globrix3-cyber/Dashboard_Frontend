@@ -28,7 +28,7 @@ export default function BlogPage() {
             {/* The reference points at the homepage product grid; the full catalogue is the closest working destination. */}
             <Link className="btn" to="/products">Explore the collection <span aria-hidden="true">{'↗'}</span></Link>
           </div>
-          <img src="/images/v3/furniture-design-workspace-edited.jpg" width="1200" height="1200" loading="lazy" decoding="async"
+          <img src="/images/v3/furniture-design-workspace-edited.webp" width="1200" height="1200" loading="lazy" decoding="async"
             alt={'Furniture sketches, material samples and inspiration on a designer’s desk'} />
         </section>
       </div>

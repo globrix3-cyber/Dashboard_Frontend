@@ -18,7 +18,7 @@ export default function CustomisationSection() {
   return (
     <section id="makers" style={{ display: 'grid', gridTemplateColumns: stacked ? '1fr' : '.95fr 1.05fr', alignItems: 'stretch', background: '#F6E5C5', scrollMarginTop: 30 }}>
       <div style={{ position: 'relative', minHeight: stacked ? 0 : 520, aspectRatio: stacked ? (le480 ? '4 / 3' : '16 / 9') : 'auto' }}>
-        <img src="/images/v3/furniture-design-workspace-edited.jpg" alt="Designer sketching armchair designs at a workbench" loading="lazy" decoding="async"
+        <img src="/images/v3/furniture-design-workspace-edited.webp" alt="Designer sketching armchair designs at a workbench" loading="lazy" decoding="async"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }} />
       </div>
       <div style={{ background: '#5B4632', color: '#F4D9A0', padding: stacked ? '37px 6%' : '44px 8%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', boxSizing: 'border-box' }}>

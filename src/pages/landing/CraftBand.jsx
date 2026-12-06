@@ -1,7 +1,7 @@
 import { useLandingBreakpoint } from '../../hooks/useBreakpoint';
 
 const SERIF = "'Canela', 'Cormorant Garamond', Georgia, serif";
-const IMAGE = '/images/v3/craftsmanship-workshop-triptych.jpg';
+const IMAGE = '/images/v3/craftsmanship-workshop-triptych.webp';
 const ALT   = 'Craftspeople at work: cutting timber, chiselling wood and stamping a leather wallet';
 const SHADOW = '0 1px 2px rgba(43,32,22,.45), 0 2px 24px rgba(43,32,22,.55)';
 

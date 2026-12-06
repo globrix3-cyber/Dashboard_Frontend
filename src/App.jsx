@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
@@ -165,6 +165,7 @@ export default function App() {
   return (
     <>
       {redirectTo ? null : (
+      <Suspense fallback={<div style={{ minHeight: "100vh", background: "#FDF9F1" }} />}>
       <Routes>
         {routeConfig.map(({ path, element }) => (
           <Route key={path} path={path} element={element} />
@@ -189,6 +190,7 @@ export default function App() {
           }
         />
       </Routes>
+      </Suspense>
       )}
 
       {/* Login Modal — onSubmit triggers post-auth navigation */}

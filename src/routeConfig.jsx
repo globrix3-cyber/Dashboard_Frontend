@@ -1,61 +1,57 @@
 import { ROLES } from "./constants";
 
-// Layout
-import DashboardLayout from "./layouts/DashboardLayout";
+import { lazy, Suspense } from "react";
+import { Navigate } from "react-router-dom";
 
-// Pages
-import LandingPage       from "./pages/LandingPage";
-import ProductsPage      from "./pages/ProductsPage";
-import ProductDetailPage from "./pages/ProductDetailPage";
-import EditProfile       from "./pages/EditProfile";
+// The home page loads with the site; every other page is fetched only when it is opened,
+// so a first-time visitor does not download the dashboards, admin screens, etc.
+import LandingPage from "./pages/LandingPage";
 
-import BuyerDashboard    from "./pages/BuyerDashboard";
-import SupplierDashboard from "./pages/SupplierDashboard";
+const page  = (load) => lazy(load);
+const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 
-import BuyerRFQsPage     from "./pages/BuyerRFQsPage";
-import BuyerRFQDetail    from "./pages/BuyerRFQDetail";
-import BuyerOrdersPage   from "./pages/BuyerOrdersPage";
-import BuyerCartPage     from "./pages/BuyerCartPage";
-import BuyerWishlistPage from "./pages/BuyerWishlistPage";
-import CreateRFQForm     from "./pages/CreateRFQForm";
-import ContractsListPage from "./pages/ContractsListPage";
-import ContractPage      from "./pages/ContractPage";
+const DashboardLayout   = page(() => import("./layouts/DashboardLayout"));
+const ProductsPage      = page(() => import("./pages/ProductsPage"));
+const ProductDetailPage = page(() => import("./pages/ProductDetailPage"));
+const EditProfile       = page(() => import("./pages/EditProfile"));
+const BuyerDashboard    = page(() => import("./pages/BuyerDashboard"));
+const SupplierDashboard = page(() => import("./pages/SupplierDashboard"));
+const BuyerRFQsPage     = page(() => import("./pages/BuyerRFQsPage"));
+const BuyerRFQDetail    = page(() => import("./pages/BuyerRFQDetail"));
+const BuyerOrdersPage   = page(() => import("./pages/BuyerOrdersPage"));
+const BuyerCartPage     = page(() => import("./pages/BuyerCartPage"));
+const BuyerWishlistPage = page(() => import("./pages/BuyerWishlistPage"));
+const CreateRFQForm     = page(() => import("./pages/CreateRFQForm"));
+const ContractsListPage = page(() => import("./pages/ContractsListPage"));
+const ContractPage      = page(() => import("./pages/ContractPage"));
+const SupplierCatalog   = page(() => import("./pages/SupplierCatalog"));
+const ListProduct       = page(() => import("./pages/ListProduct"));
+const AdminDashboard    = page(() => import("./pages/AdminDashboard"));
+const MessagesPage      = page(() => import("./pages/MessagesPage"));
+const CategoriesPage    = page(() => import("./pages/CategoriesPage"));
+const AboutPage         = page(() => import("./pages/site/AboutPage"));
+const ContactPage       = page(() => import("./pages/site/ContactPage"));
+const BlogPage          = page(() => import("./pages/site/BlogPage"));
+const PoliciesPage      = page(() => import("./pages/site/PoliciesPage"));
 
-import SupplierPages     from "./pages/SupplierPages";
-import SupplierCatalog   from "./pages/SupplierCatalog";
-import ListProduct       from "./pages/ListProduct";
+const adminPages = () => import("./pages/AdminPages");
+const AdminUsersPage         = named(adminPages, "AdminUsersPage");
+const AdminCompaniesPage     = named(adminPages, "AdminCompaniesPage");
+const AdminVerificationsPage = named(adminPages, "AdminVerificationsPage");
+const AdminReportsPage       = named(adminPages, "AdminReportsPage");
+const AdminEnquiriesPage     = named(adminPages, "AdminEnquiriesPage");
 
-import AdminDashboard    from "./pages/AdminDashboard";
-import AdminPages        from "./pages/AdminPages";
-import MessagesPage      from "./pages/MessagesPage";
-import CategoriesPage   from "./pages/CategoriesPage";
-
-import { Navigate } from 'react-router-dom';
-import AboutPage        from './pages/site/AboutPage';
-import ContactPage      from './pages/site/ContactPage';
-import BlogPage         from './pages/site/BlogPage';
-import PoliciesPage     from './pages/site/PoliciesPage';
-
-
-const {
-  AdminUsersPage,
-  AdminCompaniesPage,
-  AdminVerificationsPage,
-  AdminReportsPage,
-  AdminEnquiriesPage,
-} = AdminPages || {};
-
-const {
-  SupplierRFQsPage,
-  SupplierRFQDetail,
-  SupplierQuotesPage,
-  SupplierOrdersPage,
-} = SupplierPages || {};
+const supplierPages = () => import("./pages/SupplierPages");
+const SupplierRFQsPage   = named(supplierPages, "SupplierRFQsPage");
+const SupplierRFQDetail  = named(supplierPages, "SupplierRFQDetail");
+const SupplierQuotesPage = named(supplierPages, "SupplierQuotesPage");
+const SupplierOrdersPage = named(supplierPages, "SupplierOrdersPage");
 
 // Wrap a page component in the dashboard layout
+// The inner Suspense keeps the header in place while the next page loads.
 const withLayout = (Component) => (
   <DashboardLayout>
-    <Component />
+    <Suspense fallback={null}><Component /></Suspense>
   </DashboardLayout>
 );
 
@@ -84,7 +80,7 @@ export const routeConfig = [
   {
     path:    "/buyer-dashboard",
     // Full-bleed so the home banner runs edge to edge (client Canva p27); the page pads its own content.
-    element: <DashboardLayout fullBleed><BuyerDashboard /></DashboardLayout>,
+    element: <DashboardLayout fullBleed><Suspense fallback={null}><BuyerDashboard /></Suspense></DashboardLayout>,
     roles:   [ROLES.BUYER],
   },
   {

@@ -3,10 +3,10 @@ import { resolveImageUrl } from '../../utils/helpers';
 // Site photography for categories that have a fitting picture; anything else
 // falls back to a photo of one of its own products.
 const CATEGORY_PHOTOS = {
-  'Home & Garden':      '/images/v3/rustic-living-room-edited.jpg',
-  Furniture:            '/images/v3/newsletter-coffee-table.jpeg',
-  'LED Lighting':       '/images/v4/category-table-lamps.jpg',
-  'Handicrafts & Gifts':'/images/v4/about-woven-woodwork.jpg',
+  'Home & Garden':      '/images/v3/rustic-living-room-edited.webp',
+  Furniture:            '/images/v3/newsletter-coffee-table.webp',
+  'LED Lighting':       '/images/v4/category-table-lamps.webp',
+  'Handicrafts & Gifts':'/images/v4/about-woven-woodwork.webp',
 };
 
 // Pick the five busiest categories (by live product count) and give each a photo.
