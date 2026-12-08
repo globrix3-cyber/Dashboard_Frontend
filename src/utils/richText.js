@@ -50,6 +50,36 @@ export function textToHtml(text) {
   return out.join('');
 }
 
+// Private-use characters mark formatting while textToHtml escapes and lays out the text.
+const MARKS = { b: ['\uE000', '\uE001', 'strong'], i: ['\uE002', '\uE003', 'em'], u: ['\uE004', '\uE005', 'u'] };
+const RUN_FLAG = { b: 'bold', i: 'italic', u: 'underline' };
+const LINE_START = /^(\s*(?:[•·▪●◦‣∙*–-]|\d{1,3}[.)])\s+)/;
+
+/**
+ * Spreadsheet rich text (runs of { text, bold, italic, underline }) -> safe HTML with bold,
+ * italics, paragraphs and lists, same layout rules as typed text.
+ */
+export function richRunsToHtml(runs) {
+  let text = '';
+  for (const run of runs) {
+    const pieces = String(run.text || '').replace(/[\uE000-\uE005]/g, '').replace(/\r\n?/g, '\n').split('\n');
+    pieces.forEach((piece, n) => {
+      if (n > 0) text += '\n';
+      if (!piece) return;
+      const atLineStart = text === '' || text.endsWith('\n');
+      const lead = atLineStart ? (piece.match(LINE_START)?.[1] || '') : '';
+      let body = piece.slice(lead.length);
+      if (body.trim()) {
+        for (const k of ['u', 'i', 'b']) if (run[RUN_FLAG[k]]) body = MARKS[k][0] + body + MARKS[k][1];
+      }
+      text += lead + body;
+    });
+  }
+  let html = textToHtml(text);
+  for (const [open, close, tag] of Object.values(MARKS)) html = html.split(open).join(`<${tag}>`).split(close).join(`</${tag}>`);
+  return sanitizeHtml(html);
+}
+
 /** Keep only the allowed tags (no attributes at all); everything else becomes its text. */
 export function sanitizeHtml(html) {
   html = unescapeTags(html || '');

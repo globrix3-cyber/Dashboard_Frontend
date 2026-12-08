@@ -282,6 +282,7 @@ export const api = {
   getProducts:   (params = {}) => get(`/api/products?${new URLSearchParams(params)}`),
   getProduct:    (id)          => get(`/api/products/${seg(id)}`),
   createProduct: (body)        => post('/api/products', body),
+  bulkProducts:  (body)        => post('/api/products/bulk', body),
   updateProduct: (id, body)    => put(`/api/products/${seg(id)}`, body),
   deleteProduct: (id)          => del(`/api/products/${seg(id)}`),
 

@@ -26,6 +26,7 @@ const ContractsListPage = page(() => import("./pages/ContractsListPage"));
 const ContractPage      = page(() => import("./pages/ContractPage"));
 const SupplierCatalog   = page(() => import("./pages/SupplierCatalog"));
 const ListProduct       = page(() => import("./pages/ListProduct"));
+const BulkUploadProducts = page(() => import("./pages/BulkUploadProducts"));
 const AdminDashboard    = page(() => import("./pages/AdminDashboard"));
 const MessagesPage      = page(() => import("./pages/MessagesPage"));
 const CategoriesPage    = page(() => import("./pages/CategoriesPage"));
@@ -168,6 +169,11 @@ export const routeConfig = [
   {
     path:    "/supplier-dashboard/catalog/new",
     element: withLayout(ListProduct),
+    roles:   [ROLES.SUPPLIER],
+  },
+  {
+    path:    "/supplier-dashboard/catalog/bulk",
+    element: withLayout(BulkUploadProducts),
     roles:   [ROLES.SUPPLIER],
   },
   {

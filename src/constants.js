@@ -47,6 +47,7 @@ export const allowedPathsByRole = {
     "/products/:id",
     "/supplier-dashboard/catalog",
     "/supplier-dashboard/catalog/new",
+    "/supplier-dashboard/catalog/bulk",
     "/supplier-dashboard/catalog/:id/edit",
     "/edit-profile",
   ],

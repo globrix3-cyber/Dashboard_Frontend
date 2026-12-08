@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { Plus, Edit2, Trash2, Eye, EyeOff, ExternalLink, Package, Search, Loader2, AlertCircle } from 'lucide-react';
+import { Plus, FileSpreadsheet, Edit2, Trash2, Eye, EyeOff, ExternalLink, Package, Search, Loader2, AlertCircle } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCurrency } from '../hooks/useCurrency';
 import { resolveImageUrl } from '../utils/helpers';
@@ -114,6 +114,14 @@ export default function SupplierCatalog() {
             {loading ? '…' : `${products.length} product${products.length !== 1 ? 's' : ''} listed`}
           </p>
         </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button onClick={() => navigate('/supplier-dashboard/catalog/bulk')} title="Add many products at once from an Excel sheet" style={{
+          display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 3,
+          border: `1.5px solid ${C.borderSoft}`, cursor: 'pointer', background: '#FDF9F1', color: '#2B2016',
+          fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 13,
+        }}>
+          <FileSpreadsheet size={15} /> Bulk upload (Excel)
+        </button>
         <button onClick={() => navigate('/supplier-dashboard/catalog/new')} style={{
           display: 'flex', alignItems: 'center', gap: 8, padding: '11px 22px', borderRadius: 3, border: 'none',
           cursor: 'pointer', background: '#C8792C', color: '#2B2016',
@@ -124,6 +132,7 @@ export default function SupplierCatalog() {
           onMouseLeave={e => { e.currentTarget.style.transform = 'none'; }}>
           <Plus size={15} /> List New Product
         </button>
+        </div>
       </div>
 
       {/* Filters */}
