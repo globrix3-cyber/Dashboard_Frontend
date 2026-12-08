@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bold, Italic, Underline, List, ListOrdered } from 'lucide-react';
-import { descriptionHtml, sanitizeHtml, textToHtml } from '../utils/richText';
+import { descriptionHtml, isHtmlCode, sanitizeHtml, textToHtml } from '../utils/richText';
 
 // Small formatting editor for product descriptions: bold / italic / underline / bullet and numbered lists.
 // Ctrl+B, Ctrl+I, Ctrl+U work as usual. Pasting from Word, Google Docs, WhatsApp or a web page keeps
@@ -51,7 +51,8 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
     e.preventDefault();
     const html = e.clipboardData.getData('text/html');
     const text = e.clipboardData.getData('text/plain');
-    const clean = html ? sanitizeHtml(html) : textToHtml(text);
+    // Pasted HTML code (as plain text) is treated as formatting, not shown as code.
+    const clean = isHtmlCode(text) ? sanitizeHtml(text) : html ? sanitizeHtml(html) : textToHtml(text);
     document.execCommand('insertHTML', false, clean || '');
     emit();
   };

@@ -10,6 +10,16 @@ const BLOCKS = new Set(['DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SECTION', 'A
 
 const looksLikeHtml = (s) => /<\/?(p|br|ul|ol|li|b|strong|i|em|u)\b[^>]*>/i.test(s || '');
 
+// True when text is HTML code (e.g. copied from ChatGPT's HTML output) rather than ordinary words.
+export const isHtmlCode = (s) => looksLikeHtml(s);
+
+// HTML code pasted as text can end up escaped (&lt;p&gt;…). Turn it back into real tags so it shows
+// as formatting, not as code. Only the allowed tags are touched; everything else stays escaped.
+const ESCAPED_TAG = /&lt;\/?(p|br|ul|ol|li|b|strong|i|em|u)\s*\/?&gt;/i;
+const unescapeTags = (s) => (ESCAPED_TAG.test(s)
+  ? s.replace(/&lt;(\/?)(p|br|ul|ol|li|b|strong|i|em|u)\s*(\/?)&gt;/gi, '<$1$2$3>')
+  : s);
+
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const BULLET = /^\s*(?:[•·▪●◦‣∙*–-])\s+(.*)$/;
@@ -42,6 +52,7 @@ export function textToHtml(text) {
 
 /** Keep only the allowed tags (no attributes at all); everything else becomes its text. */
 export function sanitizeHtml(html) {
+  html = unescapeTags(html || '');
   if (typeof DOMParser === 'undefined') return escapeHtml(toPlainText(html));
   const doc = new DOMParser().parseFromString(`<body>${html || ''}</body>`, 'text/html');
 
@@ -91,7 +102,8 @@ export function sanitizeHtml(html) {
 /** Safe HTML for showing a stored description (old plain text or new formatted text). */
 export function descriptionHtml(desc) {
   if (!desc) return '';
-  const html = looksLikeHtml(desc) ? sanitizeHtml(desc) : textToHtml(desc);
+  const d = unescapeTags(String(desc));
+  const html = looksLikeHtml(d) ? sanitizeHtml(d) : textToHtml(d);
   // Final pass with a proven sanitizer: only these tags, no attributes, before anything reaches the page.
   return DOMPurify.sanitize(html, { ALLOWED_TAGS: ['strong', 'em', 'u', 'ul', 'ol', 'li', 'p', 'br'], ALLOWED_ATTR: [] });
 }

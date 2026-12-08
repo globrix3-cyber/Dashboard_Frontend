@@ -10,6 +10,7 @@ import { connectSocket, disconnectSocket } from "./services/socket";
 import { api, scheduleProactiveRefresh } from "./services/api";
 import { DASHBOARD_ROUTES, allowedPathsByRole } from "./constants";
 import { routeConfig } from "./routeConfig";
+import { startUpdateCheck, reloadIfUpdated } from "./utils/updateCheck";
 
 import LoginModal from "./pages/LoginModal";
 import AddPhoneModal from "./pages/AddPhoneModal";
@@ -46,6 +47,10 @@ export default function App() {
   const dispatch  = useDispatch();
   const navigate  = useNavigate();
   const location  = useLocation();
+
+  // A new release went live while this tab was open: load it on the next page change.
+  useEffect(() => { startUpdateCheck(); }, []);
+  useEffect(() => { reloadIfUpdated(); }, [location.pathname]);
 
   const { userRole, token, showLogin } = useSelector((s) => s.auth);
 
