@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { Plus, Edit2, Trash2, Eye, Package, Search, Loader2, AlertCircle } from 'lucide-react';
+import { Plus, Edit2, Trash2, Eye, EyeOff, ExternalLink, Package, Search, Loader2, AlertCircle } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCurrency } from '../hooks/useCurrency';
 import { resolveImageUrl } from '../utils/helpers';
@@ -56,6 +56,7 @@ export default function SupplierCatalog() {
   const [search, setSearch]     = useState('');
   const [filter, setFilter]     = useState('all');
   const [deleting, setDeleting] = useState(null);
+  const [toggling, setToggling] = useState(null);
 
   const load = () => {
     setLoading(true); setError(null);
@@ -66,6 +67,21 @@ export default function SupplierCatalog() {
   };
 
   useEffect(load, []);
+
+  // Hide a listing from the website (status inactive) or show it again (active), without opening the edit form.
+  const handleToggleVisibility = async (p) => {
+    const next = p.status === 'active' ? 'inactive' : 'active';
+    setToggling(p.id);
+    try {
+      await api.updateProduct(p.id, { status: next });
+      setProducts(ps => ps.map(x => (x.id === p.id ? { ...x, status: next } : x)));
+      toast.success(next === 'active' ? 'Now showing on the website' : 'Hidden from the website');
+    } catch (e) {
+      toast.error(e.message || 'Could not update the listing');
+    } finally {
+      setToggling(null);
+    }
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this product? This cannot be undone.')) return;
@@ -164,7 +180,7 @@ export default function SupplierCatalog() {
       ) : (
         <div style={{ background: '#FDF9F1', borderRadius: 6, border: `1.5px solid ${C.borderSoft}`, overflowX: 'auto' }}>
           {/* Header row */}
-          <div style={{ display: 'grid', gridTemplateColumns: '56px 2fr 1fr 1fr 1fr 110px', minWidth: 760, gap: 12, padding: '12px 22px', borderBottom: `1px solid ${C.borderSoft}`, background: C.cream }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '56px 2fr 1fr 1fr 1fr 148px', minWidth: 760, gap: 12, padding: '12px 22px', borderBottom: `1px solid ${C.borderSoft}`, background: C.cream }}>
             {['', 'Product', 'Category', 'Base Price', 'Status', 'Actions'].map((h, i) => (
               <span key={h || i} style={{ fontSize: 10, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.07em' }}>{h}</span>
             ))}
@@ -173,7 +189,7 @@ export default function SupplierCatalog() {
             const thumb = resolveImageUrl(p.images?.[0]?.image_url, 120);
             return (
             <Link key={p.id} to={`/products/${p.id}`} style={{
-              display: 'grid', gridTemplateColumns: '56px 2fr 1fr 1fr 1fr 110px', minWidth: 760, gap: 12,
+              display: 'grid', gridTemplateColumns: '56px 2fr 1fr 1fr 1fr 148px', minWidth: 760, gap: 12,
               padding: '15px 22px', borderBottom: i < visible.length - 1 ? `1px solid ${C.borderSoft}` : 'none',
               alignItems: 'center', transition: 'background 0.12s', cursor: 'pointer',
               textDecoration: 'none', color: 'inherit',
@@ -198,8 +214,14 @@ export default function SupplierCatalog() {
               <StatusBadge status={p.status} />
               <div style={{ display: 'flex', gap: 6 }} onClick={e => { e.preventDefault(); e.stopPropagation(); }}>
                 <ActionBtn icon={<Edit2 size={13} />} title="Edit" onClick={() => navigate(`/supplier-dashboard/catalog/${p.id}/edit`)} color={C.navy} bg={C.navyLt} />
+                <ActionBtn
+                  icon={toggling === p.id ? <Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> : p.status === 'active' ? <EyeOff size={13} /> : <Eye size={13} />}
+                  title={p.status === 'active' ? 'Hide from website' : 'Show on website'}
+                  onClick={() => handleToggleVisibility(p)}
+                  color={p.status === 'active' ? C.muted : '#1A7A4A'} bg={p.status === 'active' ? C.cream : '#EAF5EF'}
+                  disabled={toggling === p.id} />
                 <ActionBtn icon={deleting === p.id ? <Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> : <Trash2 size={13} />} title="Delete" onClick={() => handleDelete(p.id)} color={C.red} bg={C.redLt} disabled={deleting === p.id} />
-                <ActionBtn icon={<Eye size={13} />} title="View" onClick={() => navigate(`/products/${p.id}`)} color={C.emerald} bg={C.emeraldLt} />
+                <ActionBtn icon={<ExternalLink size={13} />} title="View listing" onClick={() => navigate(`/products/${p.id}`)} color={C.emerald} bg={C.emeraldLt} />
               </div>
             </Link>
             );

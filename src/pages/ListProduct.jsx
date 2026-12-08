@@ -3,6 +3,8 @@
 // Steps: 1. Basic Info → 2. Pricing & MOQ → 3. Specifications → 4. Images & Tags → 5. Review
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import RichTextEditor from '../components/RichTextEditor';
+import { toPlainText } from '../utils/richText';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { api } from '../services/api';
@@ -51,22 +53,6 @@ const Select = ({ children, style, ...props }) => (
   >
     {children}
   </select>
-);
-
-const Textarea = ({ style, ...props }) => (
-  <textarea
-    style={{
-      width: '100%', padding: '10px 14px', borderRadius: 10,
-      border: '1.5px solid var(--border-soft)', background: 'var(--warm-white)',
-      fontSize: 14, color: 'var(--ink)', fontFamily: "'DM Sans', sans-serif",
-      outline: 'none', resize: 'vertical', minHeight: 90,
-      boxSizing: 'border-box',
-      ...style,
-    }}
-    onFocus={e => { e.currentTarget.style.borderColor = '#5B4632'; }}
-    onBlur={e  => { e.currentTarget.style.borderColor = 'var(--border-soft)'; }}
-    {...props}
-  />
 );
 
 const FieldRow = ({ children, cols = 2 }) => (
@@ -312,7 +298,7 @@ export default function ListProduct() {
     if (step === 0) {
       if (!basic.name.trim())    { toast.error('Product name is required');  return false; }
       if (!basic.category_id)    { toast.error('Please select a category');   return false; }
-      if (!basic.description.trim()) { toast.error('Description is required'); return false; }
+      if (!toPlainText(basic.description).trim()) { toast.error('Description is required'); return false; }
     }
     if (step === 1) {
       if (!pricing.base_price)         { toast.error('Base price is required');           return false; }
@@ -464,7 +450,7 @@ export default function ListProduct() {
             </FieldRow>
 
             <Field label="Description" required>
-              <Textarea value={basic.description} onChange={e => setB('description', e.target.value)} placeholder="Describe the product — material, use-case, unique features…" rows={4} />
+              <RichTextEditor value={basic.description} onChange={v => setB('description', v)} placeholder="Describe the product — material, use-case, unique features… Use the buttons above for bold text and bullet points." />
             </Field>
 
             <FieldRow>
@@ -684,7 +670,7 @@ export default function ListProduct() {
             <ReviewSection title="Basic Info">
               <ReviewRow label="Name"        value={basic.name} />
               <ReviewRow label="Category"    value={catOptions.find(c => c.id === basic.category_id)?.name || '—'} />
-              <ReviewRow label="Description" value={basic.description} />
+              <ReviewRow label="Description" value={<span style={{ whiteSpace: 'pre-line' }}>{toPlainText(basic.description)}</span>} />
               <ReviewRow label="Origin"      value={basic.country_of_origin} />
               <ReviewRow label="HS Code"     value={basic.hs_code || '—'} />
               <ReviewRow label="Lead Time"   value={basic.lead_time_days ? `${basic.lead_time_days} days` : '—'} />

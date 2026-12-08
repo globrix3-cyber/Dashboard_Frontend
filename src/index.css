@@ -237,3 +237,14 @@ h1, h2, h3, h4 {
 .gx-btn-gold:hover, .gx-btn-gold:focus-visible {
   background: #F4D9A0 !important; border-color: #F4D9A0 !important; color: #5B4632 !important;
 }
+
+/* Formatted product descriptions (editor and product page). Tailwind's reset removes list bullets, so restore them. */
+.gx-rich-text p { margin: 0 0 .7em; }
+.gx-rich-text p:last-child, .gx-rich-text ul:last-child, .gx-rich-text ol:last-child { margin-bottom: 0; }
+.gx-rich-text ul, .gx-rich-text ol { margin: 0 0 .7em; padding-left: 1.4em; }
+.gx-rich-text ul { list-style: disc; }
+.gx-rich-text ol { list-style: decimal; }
+.gx-rich-text li { margin: .2em 0; }
+.gx-rich-text strong, .gx-rich-text b { font-weight: 600; }
+.gx-rich-text em, .gx-rich-text i { font-style: italic; }
+.gx-rich-text u { text-decoration: underline; }

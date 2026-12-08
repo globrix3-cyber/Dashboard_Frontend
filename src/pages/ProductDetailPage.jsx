@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { descriptionHtml, toPlainText } from '../utils/richText';
 import { useSelector, useDispatch } from 'react-redux';
 import { api } from '../services/api';
 import { useFetchData } from '../hooks/useFetchData';
@@ -119,7 +120,7 @@ export default function ProductDetailPage() {
   // Per-product SEO: title, description, og:image and Product JSON-LD (no prices — quotes only).
   const metaImage  = resolveImageUrl(product?.images?.[0]?.image_url, 1200) || undefined;
   const metaDesc   = product
-    ? (product.description?.trim() || `Request a wholesale quote for ${product.name} on Globrixa.`)
+    ? (toPlainText(product.description).trim().slice(0, 300) || `Request a wholesale quote for ${product.name} on Globrixa.`)
     : undefined;
   usePageMeta({
     title:       product?.name ? `${product.name} — Wholesale` : undefined,
@@ -238,7 +239,7 @@ export default function ProductDetailPage() {
 
             {product.description && (
               <p style={{ fontSize: 16.5, color: C.muted, lineHeight: 1.7, margin: '0 0 26px', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden', whiteSpace: 'pre-line' }}>
-                {product.description}
+                {toPlainText(product.description)}
               </p>
             )}
 
@@ -266,7 +267,7 @@ export default function ProductDetailPage() {
             {/* Description / Details sit under the quote button, beside the photo (client Canva p46). */}
             <div style={{ marginTop: 30, maxWidth: 560 }}>
               <Accordion title="Description" defaultOpen>
-                {product.description ? <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{product.description}</p>
+                {product.description ? <div className="gx-rich-text" dangerouslySetInnerHTML={{ __html: descriptionHtml(product.description) }} />
                   : <p style={{ margin: 0, color: C.muted }}>Ask us for full details in your quote request.</p>}
               </Accordion>
 
