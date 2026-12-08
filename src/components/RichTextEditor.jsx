@@ -68,7 +68,7 @@ export default function RichTextEditor({ value, onChange, placeholder, minHeight
     <div style={{ border: `1.5px solid ${focused ? '#5B4632' : 'var(--border-soft)'}`, borderRadius: 10, background: 'var(--warm-white)', overflow: 'hidden' }}>
       <div role="toolbar" aria-label="Text formatting" style={{ display: 'flex', gap: 4, padding: '6px 8px', borderBottom: '1px solid var(--border-soft)', background: '#F8F1E5' }}>
         {tools.map(({ cmd, icon, label, on }) => (
-          <button key={cmd} type="button" title={label} aria-label={label} aria-pressed={!!on}
+          <button key={cmd} type="button" className="gx-btn-gold" title={label} aria-label={label} aria-pressed={!!on}
             onMouseDown={(e) => { e.preventDefault(); run(cmd); }}
             style={{ width: 32, height: 30, border: 'none', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: on ? '#5B4632' : 'transparent', color: on ? '#FDF9F1' : '#5B4632' }}>
