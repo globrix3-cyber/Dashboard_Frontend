@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -51,6 +51,23 @@ export default function App() {
   // A new release went live while this tab was open: load it on the next page change.
   useEffect(() => { startUpdateCheck(); }, []);
   useEffect(() => { reloadIfUpdated(); }, [location.pathname]);
+
+  // Every link click (footer, menu, cards, policy tabs) starts at the top of the page.
+  // Back/forward keeps the browser's position; filters that rewrite the URL (replace) don't jump.
+  const navType  = useNavigationType();
+  const lastPage = useRef(location);
+  useEffect(() => {
+    const prev = lastPage.current;
+    lastPage.current = location;
+    if (navType === "POP") return;
+    if (navType === "REPLACE" && prev.pathname === location.pathname) return;
+    if (location.hash) {
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    const samePage = prev.pathname === location.pathname && prev.search === location.search;
+    window.scrollTo({ top: 0, behavior: samePage ? "smooth" : "auto" });
+  }, [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { userRole, token, showLogin } = useSelector((s) => s.auth);
 
