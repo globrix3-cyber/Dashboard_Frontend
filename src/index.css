@@ -248,3 +248,8 @@ h1, h2, h3, h4 {
 .gx-rich-text strong, .gx-rich-text b { font-weight: 600; }
 .gx-rich-text em, .gx-rich-text i { font-style: italic; }
 .gx-rich-text u { text-decoration: underline; }
+
+/* Products page category column: no sliding for people who turn animations off. */
+@media (prefers-reduced-motion: reduce) {
+  .gx-side, .gx-side * { transition: none !important; }
+}

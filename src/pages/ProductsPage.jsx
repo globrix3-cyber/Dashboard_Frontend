@@ -7,15 +7,9 @@ import { ShoppingBag, ChevronDown, ChevronLeft, SlidersHorizontal, X } from 'luc
 import { imageProps } from '../utils/helpers';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import usePageMeta from '../hooks/usePageMeta';
+import { catalogCategories } from '../utils/catalog';
 
 const SERIF = "'Canela', 'Cormorant Garamond', Georgia, serif";
-
-// The client's category list (Canva V2, p14), shown in this order in the sidebar.
-const CLIENT_CATEGORIES = [
-  'Side Tables', 'Bedside Tables', 'Console Tables', 'Coffee Tables',
-  'Table Lamps & Shades', 'Chairs', 'Vegan Leather Bags', 'Genuine Leather Bags',
-  'Jute Bags', 'Cotton Bags', 'Wooden Serveware', 'Wall & Home Decor',
-];
 
 // Prices are agreed by quote, so the catalogue sorts only by relevance and recency.
 const SORT_OPTIONS = [
@@ -82,8 +76,10 @@ export default function ProductsPage() {
 
   const products   = Array.isArray(raw)    ? raw    : [];
   const categories = useMemo(() => (Array.isArray(catRaw) ? catRaw : []), [catRaw]);
-  // A category reached from elsewhere (homepage tiles, old links) still shows as selected.
-  const sideItems  = ['All', ...CLIENT_CATEGORIES, ...(cat !== 'All' && !CLIENT_CATEGORIES.includes(cat) ? [cat] : [])];
+  // Sidebar: the admin's category list (Admin → Categories), in their order. A category reached
+  // from elsewhere (homepage tiles, old links) still shows as selected.
+  const catalogNames = useMemo(() => catalogCategories(categories).map(c => c.name), [categories]);
+  const sideItems  = ['All', ...catalogNames, ...(cat !== 'All' && !catalogNames.includes(cat) ? [cat] : [])];
 
   const rootNameById = useMemo(() => {
     const byId = {};
@@ -139,7 +135,7 @@ export default function ProductsPage() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '0 0 12px', marginBottom: 8, borderBottom: '1px solid #E3D5C1' }}>
         <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: '1.6px', textTransform: 'uppercase', color: '#5B4632' }}>Categories</span>
         {collapsible && (
-          <button type="button" onClick={() => setSideOpen(false)} aria-label="Hide categories" aria-controls="product-categories" aria-expanded="true"
+          <button type="button" onClick={() => { setSideOpen(false); setTimeout(() => document.querySelector('[aria-label="Show categories"]')?.focus({ preventScroll: true }), 50); }} aria-label="Hide categories" aria-controls="product-categories" aria-expanded="true"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, padding: 0, borderRadius: 3, border: '1px solid rgba(91,70,50,.3)', background: 'transparent', cursor: 'pointer', color: '#5B4632' }}>
             <ChevronLeft size={16} aria-hidden="true" />
           </button>
@@ -253,19 +249,32 @@ export default function ProductsPage() {
       <div style={{ display: 'flex', gap: bp.isTablet ? 24 : 40, alignItems: 'flex-start' }}>
 
         {/* Sidebar — desktop & tablet only */}
-        {!bp.isMobile && (sideOpen ? (
-          <aside aria-label="Product categories" style={{ width: bp.isTablet ? 200 : 236, flexShrink: 0, position: 'sticky', top: 24, maxHeight: 'calc(100vh - 250px)', overflowY: 'auto', paddingTop: 6 }}>
-            {renderSidebar(true)}
-          </aside>
-        ) : (
-          <aside aria-label="Product categories" style={{ flexShrink: 0, position: 'sticky', top: 24, paddingTop: 6 }}>
-            <button type="button" onClick={() => setSideOpen(true)} aria-label="Show categories" aria-controls="product-categories" aria-expanded="false"
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: 44, padding: '12px 0', borderRadius: 3, border: '1px solid rgba(91,70,50,.3)', background: '#F8F2E9', cursor: 'pointer', color: '#5B4632' }}>
-              <SlidersHorizontal size={16} aria-hidden="true" />
-              <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontFamily: "'DM Sans', sans-serif", fontSize: 12.5, fontWeight: 600, letterSpacing: '1.6px', textTransform: 'uppercase' }}>Categories</span>
-            </button>
-          </aside>
-        ))}
+        {!bp.isMobile && (() => {
+          // Client: closing/opening the categories should glide, not snap. The column narrows to
+          // the slim tab while the list fades out (and the reverse), and the product grid widens with it.
+          const W = bp.isTablet ? 200 : 236;
+          const ease = 'cubic-bezier(.4,0,.2,1)';
+          return (
+            <aside aria-label="Product categories" className="gx-side" style={{ width: sideOpen ? W : 44, flexShrink: 0, position: 'sticky', top: 24, paddingTop: 6, overflow: 'hidden', transition: `width .38s ${ease}` }}>
+              <div style={{ position: 'relative' }}>
+                <div inert={!sideOpen} aria-hidden={!sideOpen} style={{
+                  width: W, maxHeight: 'calc(100vh - 250px)', overflowY: sideOpen ? 'auto' : 'hidden',
+                  opacity: sideOpen ? 1 : 0, transform: sideOpen ? 'none' : 'translateX(-24px)',
+                  transition: `opacity .26s ${ease} ${sideOpen ? '.12s' : '0s'}, transform .38s ${ease}`,
+                }}>
+                  {renderSidebar(true)}
+                </div>
+                <button type="button" onClick={() => { setSideOpen(true); setTimeout(() => document.querySelector('[aria-label="Hide categories"]')?.focus({ preventScroll: true }), 50); }} aria-label="Show categories" aria-controls="product-categories" aria-expanded="false"
+                  inert={sideOpen} tabIndex={sideOpen ? -1 : 0}
+                  style={{ position: 'absolute', top: 0, left: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: 44, padding: '12px 0', borderRadius: 3, border: '1px solid rgba(91,70,50,.3)', background: '#F8F2E9', cursor: 'pointer', color: '#5B4632',
+                    opacity: sideOpen ? 0 : 1, pointerEvents: sideOpen ? 'none' : 'auto', transition: `opacity .22s ${ease} ${sideOpen ? '0s' : '.2s'}` }}>
+                  <SlidersHorizontal size={16} aria-hidden="true" />
+                  <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontFamily: "'DM Sans', sans-serif", fontSize: 12.5, fontWeight: 600, letterSpacing: '1.6px', textTransform: 'uppercase' }}>Categories</span>
+                </button>
+              </div>
+            </aside>
+          );
+        })()}
 
         {/* Content */}
         <div style={{ flex: 1, minWidth: 0 }}>

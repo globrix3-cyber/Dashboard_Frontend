@@ -1,6 +1,7 @@
 // Excel template and reader for bulk product upload. exceljs is large, so it is loaded only here,
 // when a supplier actually downloads the template or picks a file.
 import { richRunsToHtml, textToHtml } from './richText';
+import { catalogCategories } from './catalog';
 
 export const UNITS = ['pieces', 'kg', 'meters', 'liters', 'boxes', 'sets', 'pairs', 'dozen', 'tons'];
 export const STATUSES = ['Active', 'Draft'];
@@ -50,8 +51,10 @@ function download(buffer, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-/** Categories in tree order (each main category followed by its sub-categories). */
+/** The admin's catalogue categories in their order; otherwise the full tree (each main category, then its sub-categories). */
 export function categoryNames(categories) {
+  const catalog = catalogCategories(categories);
+  if (catalog.length) return catalog.map((c) => c.name);
   const top = categories.filter((c) => !c.parent_id);
   const out = [];
   for (const t of top) {

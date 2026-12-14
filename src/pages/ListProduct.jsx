@@ -8,6 +8,7 @@ import { toPlainText } from '../utils/richText';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { api } from '../services/api';
+import { catalogCategories } from '../utils/catalog';
 import { resolveImageUrl } from '../utils/helpers';
 import PhotoManager from '../components/PhotoManager';
 import {
@@ -113,7 +114,6 @@ function StepBar({ current }) {
 }
 
 /* ─── Category tree builder ──────────────────────────────────────────────── */
-const CLIENT_CATEGORIES = ['Side Tables', 'Bedside Tables', 'Console Tables', 'Coffee Tables', 'Table Lamps & Shades', 'Chairs', 'Vegan Leather Bags', 'Genuine Leather Bags', 'Jute Bags', 'Cotton Bags', 'Wooden Serveware', 'Wall & Home Decor'];
 
 function buildTree(cats) {
   const map  = {};
@@ -377,7 +377,7 @@ export default function ListProduct() {
   /* ── Category flat options ───────────────────────────────────────────────── */
   const catOptions = flatOptions(buildTree(categories));
   // Client Canva p42: the client's own categories come first in the seller form.
-  const clientCatOptions = CLIENT_CATEGORIES.map(n => catOptions.find(c => c.name === n && c.depth === 0)).filter(Boolean);
+  const clientCatOptions = catalogCategories(categories).map(cc => catOptions.find(c => c.id === cc.id)).filter(Boolean);
   const otherCatOptions  = catOptions.filter(c => !clientCatOptions.includes(c));
 
   /* ─── Render ─────────────────────────────────────────────────────────────── */

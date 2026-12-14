@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { api } from '../services/api';
+import { catalogCategories } from '../utils/catalog';
 import { useFetchData } from '../hooks/useFetchData';
 import { Spinner, EmptyState } from '../components/UI';
 import {
@@ -43,7 +44,6 @@ const CAT_META = {
   'leather-footwear':      { emoji: '👞', color: '#7C3AED', bg: '#EDE9FE',     label: 'Leather & Footwear'       },
 };
 
-const CLIENT_CATEGORIES = ['Side Tables', 'Bedside Tables', 'Console Tables', 'Coffee Tables', 'Table Lamps & Shades', 'Chairs', 'Vegan Leather Bags', 'Genuine Leather Bags', 'Jute Bags', 'Cotton Bags', 'Wooden Serveware', 'Wall & Home Decor'];
 const CLIENT_META = { 'side-tables': '🪵', 'bedside-tables': '🛏️', 'console-tables': '🪞', 'coffee-tables': '☕', 'table-lamps-shades': '💡', chairs: '🪑', 'vegan-leather-bags': '👜', 'genuine-leather-bags': '👜', 'jute-bags': '🧺', 'cotton-bags': '🛍️', 'wooden-serveware': '🥣', 'wall-home-decor': '🖼️' };
 
 function getMeta(slug) {
@@ -65,7 +65,7 @@ export default function CategoriesPage() {
   const allCats = Array.isArray(raw) ? raw : [];
 
   // Client Canva p33: the page is built around the client's own category list (falls back to the full tree).
-  const clientRoots = CLIENT_CATEGORIES.map(n => allCats.find(c => c.name === n)).filter(Boolean);
+  const clientRoots = catalogCategories(allCats);
   const roots = clientRoots.length ? clientRoots : allCats.filter(c => !c.parent_id);
   const subs  = allCats.filter(c => !!c.parent_id);
 

@@ -26,6 +26,7 @@ const ContractsListPage = page(() => import("./pages/ContractsListPage"));
 const ContractPage      = page(() => import("./pages/ContractPage"));
 const SupplierCatalog   = page(() => import("./pages/SupplierCatalog"));
 const ListProduct       = page(() => import("./pages/ListProduct"));
+const AdminCategoriesPage = page(() => import("./pages/AdminCategoriesPage"));
 const BulkUploadProducts = page(() => import("./pages/BulkUploadProducts"));
 const AdminDashboard    = page(() => import("./pages/AdminDashboard"));
 const MessagesPage      = page(() => import("./pages/MessagesPage"));
@@ -245,6 +246,11 @@ export const routeConfig = [
   {
     path:    "/admin-dashboard/reports",
     element: withLayout(AdminReportsPage),
+    roles:   [ROLES.ADMIN],
+  },
+  {
+    path:    "/admin-dashboard/categories",
+    element: withLayout(AdminCategoriesPage),
     roles:   [ROLES.ADMIN],
   },
   {

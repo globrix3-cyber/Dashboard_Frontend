@@ -8,8 +8,7 @@ import { toast } from 'react-toastify';
 import {
   Users, Building2, ShoppingBag, DollarSign,
   ShieldCheck, Package, ArrowRight, TrendingUp,
-  BarChart2, Settings, Mail, Download,
-} from 'lucide-react';
+  BarChart2, Settings, Mail, Download, Tags } from 'lucide-react';
 import { formatDate } from '../utils/helpers';
 import { toCsv, downloadCsv, todayStamp } from '../utils/csv';
 
@@ -319,6 +318,7 @@ export default function AdminDashboard() {
               { icon: ShieldCheck, label: 'Review KYC Queue',  path: '/admin-dashboard/verifications', color: C.gold    },
               { icon: Users,       label: 'Manage Users',      path: '/admin-dashboard/users',         color: C.navy    },
               { icon: Building2,   label: 'Company Directory', path: '/admin-dashboard/companies',     color: C.emerald },
+              { icon: Tags,        label: 'Manage Categories', path: '/admin-dashboard/categories',    color: C.gold    },
               { icon: ShoppingBag, label: 'Product Moderation',path: '/admin-dashboard/products',      color: C.saffron },
               { icon: BarChart2,   label: 'Platform Reports',  path: '/admin-dashboard/reports',       color: C.navy    },
               { icon: Settings,    label: 'System Settings',   path: '/admin-dashboard/settings',      color: C.muted   },

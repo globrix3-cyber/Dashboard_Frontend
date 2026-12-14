@@ -334,6 +334,11 @@ export const api = {
     getVerifications: ()            => get('/api/admin/verifications'),
     verifyCompany:    (id, status, notes) => patch(`/api/admin/companies/${seg(id)}/verify`, { status, notes }),
     getStats:         ()            => get('/api/admin/stats'),
+    getCategories:    ()            => get('/api/admin/categories'),
+    addCategory:      (name)        => post('/api/admin/categories', { name }),
+    renameCategory:   (id, name)    => patch(`/api/admin/categories/${seg(id)}`, { name }),
+    moveCategory:     (id, direction) => post(`/api/admin/categories/${seg(id)}/move`, { direction }),
+    removeCategory:   (id)          => del(`/api/admin/categories/${seg(id)}`),
     // Resolves to the subscriber array [{ email, created_at }] (get() unwraps json.data)
     getNewsletterSubscribers: ()    => get('/api/newsletter/subscribers'),
     // Contact us enquiries (resolves to the array; newest first)

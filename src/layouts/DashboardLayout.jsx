@@ -81,6 +81,7 @@ const adminLinks = [
   { path: '/admin-dashboard',               label: 'Overview'        },
   { path: '/admin-dashboard/users',         label: 'Users'           },
   { path: '/admin-dashboard/companies',     label: 'Companies'       },
+  { path: '/admin-dashboard/categories',    label: 'Categories'      },
   { path: '/admin-dashboard/verifications', label: 'Verifications'   },
   { path: '/admin-dashboard/messages',      label: 'Messages'        },
   { path: '/admin-dashboard/enquiries',     label: 'Enquiries'       },

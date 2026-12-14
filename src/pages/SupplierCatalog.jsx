@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { Plus, FileSpreadsheet, Edit2, Trash2, Eye, EyeOff, ExternalLink, Package, Search, Loader2, AlertCircle } from 'lucide-react';
@@ -14,6 +14,11 @@ const C = {
   ink: '#5B4632', inkSoft: '#2B2016',
   muted: '#79634E', borderSoft: '#E3D5C1', cream: '#F5F0E7',
   red: '#B42318', redLt: '#FEF2F2',
+};
+
+const selectStyle = {
+  padding: '8px 12px', borderRadius: 3, border: '1.5px solid #E3D5C1', background: '#FDF9F1', color: '#5B4632',
+  fontSize: 12.5, fontWeight: 600, fontFamily: "'DM Sans', sans-serif", cursor: 'pointer', maxWidth: 240,
 };
 
 const STATUS = {
@@ -55,6 +60,8 @@ export default function SupplierCatalog() {
   const [error, setError]       = useState(null);
   const [search, setSearch]     = useState('');
   const [filter, setFilter]     = useState('all');
+  const [category, setCategory] = useState('all');
+  const [sort, setSort]         = useState('newest');
   const [deleting, setDeleting] = useState(null);
   const [toggling, setToggling] = useState(null);
 
@@ -97,11 +104,36 @@ export default function SupplierCatalog() {
     }
   };
 
-  const visible = products.filter(p => {
-    const matchSearch = !search || p.name?.toLowerCase().includes(search.toLowerCase());
-    const matchFilter = filter === 'all' || p.status === filter;
-    return matchSearch && matchFilter;
-  });
+  // Categories this seller actually uses, with counts, for the filter.
+  const categoryOptions = useMemo(() => {
+    const counts = {};
+    for (const p of products) { const c = p.category_name || 'Uncategorised'; counts[c] = (counts[c] || 0) + 1; }
+    return Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [products]);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = products.filter(p =>
+      (!q || p.name?.toLowerCase().includes(q) || p.hs_code?.toLowerCase().includes(q)) &&
+      (filter === 'all' || p.status === filter) &&
+      (category === 'all' || (p.category_name || 'Uncategorised') === category));
+    const price = (p) => (p.base_price == null || p.base_price === '' ? null : Number(p.base_price));
+    const byPrice = (dir) => (a, b) => {
+      const x = price(a), y = price(b);
+      if (x === null || y === null) return (x === null) - (y === null); // no price last
+      return dir * (x - y);
+    };
+    const sorters = {
+      newest:     (a, b) => new Date(b.created_at) - new Date(a.created_at),
+      oldest:     (a, b) => new Date(a.created_at) - new Date(b.created_at),
+      updated:    (a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at),
+      name:       (a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true }),
+      name_desc:  (a, b) => (b.name || '').localeCompare(a.name || '', undefined, { numeric: true }),
+      price_low:  byPrice(1),
+      price_high: byPrice(-1),
+    };
+    return [...list].sort(sorters[sort] || sorters.newest);
+  }, [products, search, filter, category, sort]);
 
   return (
     <div style={{ fontFamily: "'DM Sans', system-ui, sans-serif", display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -151,6 +183,19 @@ export default function SupplierCatalog() {
             fontSize: 12, fontWeight: 600, textTransform: 'capitalize', transition: 'all 0.15s',
           }}>{f}</button>
         ))}
+        <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Filter by category" style={selectStyle}>
+          <option value="all">All categories ({products.length})</option>
+          {categoryOptions.map(([name, n]) => <option key={name} value={name}>{name} ({n})</option>)}
+        </select>
+        <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort products" style={selectStyle}>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="updated">Recently edited</option>
+          <option value="name">Name A–Z</option>
+          <option value="name_desc">Name Z–A</option>
+          <option value="price_low">Price: low to high</option>
+          <option value="price_high">Price: high to low</option>
+        </select>
       </div>
 
       {/* States */}
@@ -170,13 +215,13 @@ export default function SupplierCatalog() {
           </div>
           <div>
             <div style={{ fontFamily: "'Canela', 'Cormorant Garamond', Georgia, serif", fontSize: 17, fontWeight: 300, color: C.ink }}>
-              {search || filter !== 'all' ? 'No products match your filters' : 'No products yet'}
+              {search || filter !== 'all' || category !== 'all' ? 'No products match your filters' : 'No products yet'}
             </div>
             <div style={{ fontSize: 13, color: C.muted, marginTop: 5 }}>
-              {search || filter !== 'all' ? 'Adjust your search or filter' : 'List your first product to start selling globally'}
+              {search || filter !== 'all' || category !== 'all' ? 'Adjust your search or filter' : 'List your first product to start selling globally'}
             </div>
           </div>
-          {!search && filter === 'all' && (
+          {!search && filter === 'all' && category === 'all' && (
             <button onClick={() => navigate('/supplier-dashboard/catalog/new')} style={{
               display: 'flex', alignItems: 'center', gap: 7, padding: '10px 22px', borderRadius: 3,
               border: 'none', cursor: 'pointer', background: '#C8792C', color: '#2B2016',
