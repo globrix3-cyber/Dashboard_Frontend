@@ -678,7 +678,7 @@ export function AdminEnquiriesPage() {
   const q = search.trim().toLowerCase();
   const shown = all
     .filter(e => filter === 'all' || e.status === filter)
-    .filter(e => !q || [e.first_name, e.surname, e.email, e.phone, e.message].some(v => (v || '').toLowerCase().includes(q)));
+    .filter(e => !q || [e.first_name, e.company, e.email, e.phone, e.message].some(v => (v || '').toLowerCase().includes(q)));
 
   const setStatus = async (id, status) => {
     setActingId(id);
@@ -696,8 +696,8 @@ export function AdminEnquiriesPage() {
   const handleExport = () => {
     const csv = toCsv(shown, [
       { header: 'Date',          value: e => csvDate(e.created_at) },
-      { header: 'First name',    value: e => e.first_name },
-      { header: 'Surname',       value: e => e.surname || '' },
+      { header: 'Name',          value: e => e.first_name },
+      { header: 'Company',       value: e => e.company || '' },
       { header: 'Email',         value: e => e.email },
       { header: 'Phone',         value: e => e.phone || '' },
       { header: 'May we call',   value: e => (e.call_consent ? 'Yes' : 'No') },
@@ -737,7 +737,7 @@ export function AdminEnquiriesPage() {
             </span>
           </button>
         ))}
-        <SearchBar value={search} onChange={setSearch} placeholder="Search name, email, phone or message…" />
+        <SearchBar value={search} onChange={setSearch} placeholder="Search name, company, email, phone or message…" />
       </div>
 
       {loading ? <Spinner /> : error ? (
@@ -747,7 +747,7 @@ export function AdminEnquiriesPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {shown.map(e => {
-            const name = [e.first_name, e.surname].filter(Boolean).join(' ');
+            const name = e.company ? `${e.first_name} · ${e.company}` : e.first_name;
             const st = ENQUIRY_STATUS[e.status] || ENQUIRY_STATUS.new;
             const busy = actingId === e.id;
             const replyHref = `mailto:${e.email}?subject=${encodeURIComponent('Re: your Globrixa enquiry')}&body=${encodeURIComponent(`Hi ${e.first_name},\n\n\n\n— Team Globrixa\n\n> ${e.message.replace(/\n/g, '\n> ')}`)}`;

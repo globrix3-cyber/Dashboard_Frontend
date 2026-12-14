@@ -55,6 +55,15 @@ export default function LandingFooter() {
             GLOBRIXA
           </Link>
           <p style={{ margin: '1em 0', fontSize: 14, lineHeight: 1.8, color: CREAM }}>Crafted with character.<br />Sourced for your store.</p>
+          <h2 id="gx-follow" style={{ ...heading, fontSize: m ? 22 : 24, margin: `${m ? 22 : 28}px 0 ${m ? 10 : 12}px` }}>Follow Us</h2>
+          <div role="group" aria-labelledby="gx-follow" style={{ display: 'flex', gap: m ? 8 : 9, marginLeft: -5 }}>
+            {SOCIALS.map(s => (
+              <a key={s.name} className="gx-social" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Globrixa on ${s.name} (opens in a new tab)`}
+                style={{ display: 'grid', placeItems: 'center', flex: 'none', width: 40, height: 40, padding: 4, boxSizing: 'border-box', borderRadius: 7, textDecoration: 'none' }}>
+                <img src={s.img} width="30" height="30" alt="" decoding="async" loading="lazy" style={{ display: 'block', width: 30, height: 30, objectFit: 'contain' }} />
+              </a>
+            ))}
+          </div>
         </div>
         <nav aria-label="Quick links">
           <h2 style={heading}>Quick Links</h2>
@@ -78,14 +87,6 @@ export default function LandingFooter() {
           <a className="gx-fr" href="tel:+918796930822" style={{ ...row, paddingLeft: m ? 24 : 25 }}>
             <span>+91 8796930822</span>
           </a>
-          <div role="group" aria-label="Follow Globrixa" style={{ display: 'flex', gap: m ? 8 : 9, marginLeft: m ? 18 : 19 }}>
-            {SOCIALS.map(s => (
-              <a key={s.name} className="gx-social" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Globrixa on ${s.name} (opens in a new tab)`}
-                style={{ display: 'grid', placeItems: 'center', flex: 'none', width: 40, height: 40, padding: 4, boxSizing: 'border-box', borderRadius: 7, textDecoration: 'none' }}>
-                <img src={s.img} width="30" height="30" alt="" decoding="async" loading="lazy" style={{ display: 'block', width: 30, height: 30, objectFit: 'contain' }} />
-              </a>
-            ))}
-          </div>
         </div>
       </div>
       <div style={{ borderTop: '1px solid #f4d9a045', padding: '22px 0', display: 'flex', flexDirection: m ? 'column' : 'row', alignItems: m ? 'flex-start' : 'stretch', justifyContent: 'space-between', flexWrap: m ? 'wrap' : 'nowrap', gap: m ? 20 : 0, fontSize: 12, lineHeight: 'normal', color: CREAM }}>

@@ -408,7 +408,7 @@ export default function LoginModal({ onSubmit }) {
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, color: '#5B4632', lineHeight: 1.55, cursor: 'pointer' }}>
                 <input type="checkbox" checked={callConsent} onChange={e => setCallConsent(e.target.checked)}
                   style={{ width: 17, height: 17, minWidth: 17, marginTop: 2, accentColor: '#5B4632', cursor: 'pointer' }} />
-                <span>I give Globrixa permission to call me about this enquiry.</span>
+                <span>I hereby provide my authorization to Globrixa to initiate telephonic communication.</span>
               </label>
             )}
 

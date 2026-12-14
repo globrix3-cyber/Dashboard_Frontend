@@ -151,7 +151,8 @@ function EnquiryForm() {
     }
     if (sending || !form.reportValidity()) return;
     const data = new FormData(form);
-    const name = [data.get('firstName'), data.get('surname')].map(p => String(p || '').trim()).filter(Boolean).join(' ');
+    const name = String(data.get('name') || '').trim();
+    const company = String(data.get('company') || '').trim();
     const email = String(data.get('email') || '').trim();
     const national = String(data.get('phone') || '').trim();
     const code = String(data.get('countryCode') || '').split('|')[0].trim();
@@ -159,7 +160,7 @@ function EnquiryForm() {
     const consent_ = data.get('callConsent') === 'yes';
     const permission = consent_ ? 'Yes — about this enquiry only' : 'No — please reply by email';
     const text = String(data.get('message') || '').trim();
-    const body = `GLOBRIXA CONTACT ENQUIRY\n\nName: ${name}\nEmail: ${email}${phoneText ? `\nPhone: ${phoneText}` : ''}\nPermission to call: ${permission}\n\n${text}`;
+    const body = `GLOBRIXA CONTACT ENQUIRY\n\nName: ${name}\nCompany: ${company}\nEmail: ${email}${phoneText ? `\nPhone: ${phoneText}` : ''}\nPermission to call: ${permission}\n\n${text}`;
     setMessage(body);
     setShowCopy(false);
     setFallback(false);
@@ -167,8 +168,8 @@ function EnquiryForm() {
     setStatus('Sending…');
     try {
       await api.sendContactEnquiry({
-        first_name: String(data.get('firstName') || '').trim(),
-        surname: String(data.get('surname') || '').trim(),
+        name,
+        company,
         email,
         phone: phoneText,
         call_consent: consent_,
@@ -225,8 +226,8 @@ function EnquiryForm() {
         <p>Share your ideas, your wish list or your next project.</p>
       </div>
       <div className="simple-contact-fields">
-        <label htmlFor="contactFirstName">First name<input id="contactFirstName" name="firstName" placeholder="First name" autoComplete="given-name" required maxLength={70} /></label>
-        <label htmlFor="contactSurname">Last name<input id="contactSurname" name="surname" placeholder="Last name" autoComplete="family-name" required maxLength={70} /></label>
+        <label htmlFor="contactName">Your name<input id="contactName" name="name" placeholder="Your name" autoComplete="name" required maxLength={80} /></label>
+        <label htmlFor="contactCompany">Company name<input id="contactCompany" name="company" placeholder="Company name" autoComplete="organization" required maxLength={120} /></label>
         <label htmlFor="contactEmail" className="simple-contact-wide">Email<input id="contactEmail" name="email" type="email" placeholder="you@yourbusiness.com" autoComplete="email" required maxLength={254} /></label>
         <div className="contact-phone-inputs simple-contact-wide">
           <label htmlFor="contactCountryCode">Country code
@@ -250,7 +251,7 @@ function EnquiryForm() {
         </label>
         <label className="simple-contact-wide contact-call-consent" htmlFor="contactCallConsent">
           <input ref={consentRef} id="contactCallConsent" name="callConsent" type="checkbox" value="yes" onChange={updateCallRequirement} />
-          <span>I give Globrixa permission to call me about this enquiry.</span>
+          <span>I hereby provide my authorization to Globrixa to initiate telephonic communication.</span>
         </label>
       </div>
       {/* Honeypot: hidden from people; bots that fill it are ignored by the server. */}
