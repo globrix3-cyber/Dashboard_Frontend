@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Routes, Route, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { scrollPageTop } from "./utils/scrollTop";
 import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -66,7 +67,7 @@ export default function App() {
       return;
     }
     const samePage = prev.pathname === location.pathname && prev.search === location.search;
-    window.scrollTo({ top: 0, behavior: samePage ? "smooth" : "auto" });
+    scrollPageTop(samePage ? "smooth" : "auto");
   }, [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { userRole, token, showLogin } = useSelector((s) => s.auth);

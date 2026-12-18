@@ -8,6 +8,7 @@ import { imageProps } from '../utils/helpers';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import usePageMeta from '../hooks/usePageMeta';
 import { catalogCategories } from '../utils/catalog';
+import { scrollPageTop } from '../utils/scrollTop';
 
 const SERIF = "'Canela', 'Cormorant Garamond', Georgia, serif";
 
@@ -69,6 +70,7 @@ export default function ProductsPage() {
     if (search) p.search = search;
     setSearchParams(p, { replace: true });
     setShowMobileFilter(false);
+    scrollPageTop('smooth'); // a new category starts at the top of the list
   };
 
   const { data: raw = [], loading, error } = useFetchData(() => api.getProducts());

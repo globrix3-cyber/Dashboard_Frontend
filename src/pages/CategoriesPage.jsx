@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { scrollPageTop } from '../utils/scrollTop';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { api } from '../services/api';
@@ -59,7 +60,9 @@ export default function CategoriesPage() {
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState(searchParams.get('id') || null); // selected root category id
+  const [selected, setSelectedRaw] = useState(searchParams.get('id') || null); // selected root category id
+  // Opening or closing a category swaps the whole view, so start it at the top.
+  const setSelected = (id) => { setSelectedRaw(id); scrollPageTop('smooth'); };
 
   const { data: raw = [], loading } = useFetchData(() => api.getCategories());
   const allCats = Array.isArray(raw) ? raw : [];
