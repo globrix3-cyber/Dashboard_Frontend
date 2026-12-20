@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { api } from '../services/api';
 import { useFetchData } from '../hooks/useFetchData';
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatDate } from '../utils/helpers';
 import { toCsv, downloadCsv, todayStamp, csvDate } from '../utils/csv';
+import { countryLabel, timeAgo, dateTime, EVENT_LABEL } from '../utils/activityFormat';
 
 const C = {
   navy: '#5B4632', navyLt: '#F0DCC0',
@@ -49,6 +50,91 @@ const SUPPLIER_QLABELS = {
 };
 
 /* ── User Detail Slide-over ────────────────────────────────────────────────── */
+const sectionTitle = { fontSize: 13, fontWeight: 700, color: C.ink, margin: '0 0 12px' };
+const tile = { background: C.cream, borderRadius: 10, padding: '10px 14px' };
+const tileLabel = { fontSize: 10, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 3 };
+
+// Activity block inside the user profile: last seen, country, device, what they viewed and did.
+function UserActivity({ user }) {
+  const a = user.activity;
+  if (!a) return null;
+  const s = a.summary || {};
+  const c = a.counts || {};
+  const isSupplier = user.role === 'supplier';
+  const stats = isSupplier
+    ? [['Products listed', c.products_listed], ['Live products', c.products_active], ['Quotes sent', c.quotes_sent], ['Messages sent', c.messages_sent]]
+    : [['Products viewed', s.products_viewed], ['Wishlist', c.wishlist], ['Cart items', c.cart_items], ['RFQs posted', c.rfqs], ['Orders', c.orders], ['Samples', c.samples], ['Messages sent', c.messages_sent], ['Enquiries', c.enquiries]];
+
+  return (
+    <div style={{ marginBottom: 26 }}>
+      <h3 style={sectionTitle}>Activity</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+        {[
+          ['Last active', s.last_active ? `${timeAgo(s.last_active)}` : 'Never', s.last_active ? dateTime(s.last_active) : null],
+          ['Country', countryLabel(s.last_country || user.country), (s.countries || []).length > 1 ? `Also: ${s.countries.filter(x => x !== s.last_country).map(countryLabel).join(', ')}` : null],
+          ['Logins (30 days)', String(s.logins_30d ?? 0), `${s.logins ?? 0} in total`],
+          ['Days active (30 days)', String(s.active_days_30d ?? 0), null],
+        ].map(([label, value, sub]) => (
+          <div key={label} style={tile}>
+            <div style={tileLabel}>{label}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: C.ink }}>{value}</div>
+            {sub && <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>{sub}</div>}
+          </div>
+        ))}
+      </div>
+      {s.last_device && (
+        <div style={{ ...tile, marginBottom: 12 }}>
+          <div style={tileLabel}>Device</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: C.ink }}>{s.last_device}</div>
+          {(s.devices || []).length > 1 && <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Also used: {s.devices.filter(d => d !== s.last_device).join(', ')}</div>}
+        </div>
+      )}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 18 }}>
+        {stats.map(([label, n]) => (
+          <div key={label} style={{ border: `1.5px solid ${C.borderSoft}`, borderRadius: 10, padding: '8px 10px', textAlign: 'center' }}>
+            <div style={{ fontSize: 17, fontWeight: 700, color: C.ink }}>{n ?? 0}</div>
+            <div style={{ fontSize: 10, color: C.muted, marginTop: 2, lineHeight: 1.3 }}>{label}</div>
+          </div>
+        ))}
+      </div>
+
+      {a.recent_views?.length > 0 && (
+        <>
+          <h3 style={sectionTitle}>Products viewed</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 18 }}>
+            {a.recent_views.map(v => (
+              <Link key={v.id} to={`/products/${v.id}`} target="_blank" rel="noopener noreferrer"
+                style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 12px', border: `1px solid ${C.borderSoft}`, borderRadius: 8, textDecoration: 'none', color: C.ink, fontSize: 12 }}>
+                <span style={{ fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.name}</span>
+                <span style={{ color: C.muted, whiteSpace: 'nowrap' }}>{v.times > 1 ? `${v.times}× · ` : ''}{timeAgo(v.last_viewed)}</span>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
+      <h3 style={sectionTitle}>Timeline</h3>
+      {a.timeline?.length ? (
+        <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderLeft: `2px solid ${C.borderSoft}` }}>
+          {a.timeline.map((t, i) => (
+            <li key={i} style={{ position: 'relative', padding: '0 0 12px 16px' }}>
+              <span style={{ position: 'absolute', left: -6, top: 4, width: 10, height: 10, borderRadius: 10, background: t.kind === 'product_view' ? C.borderSoft : C.navy }} />
+              <div style={{ fontSize: 12, color: C.ink }}>
+                <b>{EVENT_LABEL[t.kind] || t.kind}</b>{t.detail ? `: ${t.detail}` : ''}
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
+                {dateTime(t.at)}{t.country ? ` · ${countryLabel(t.country)}` : ''}{t.device ? ` · ${t.device}` : ''}
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div style={{ fontSize: 12, color: C.muted }}>No activity recorded yet. Tracking started on 20 Dec 2026, so older visits aren’t shown.</div>
+      )}
+    </div>
+  );
+}
+
 function UserDetailPanel({ userId, onClose }) {
   const [user,    setUser]    = useState(null);
   const [loading, setLoading] = useState(true);
@@ -127,6 +213,8 @@ function UserDetailPanel({ userId, onClose }) {
                 </div>
               ))}
             </div>
+
+            <UserActivity user={user} />
 
             {/* Onboarding answers */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
@@ -230,8 +318,13 @@ export function AdminUsersPage() {
   const [suspending,     setSuspending]     = useState(null);
   const [selectedUserId, setSelectedUserId] = useState(null);
 
-  const { data: users, loading, refetch } = useFetchData(() => api.admin.getUsers({ limit: 100 }));
+  const [sortBy,         setSortBy]         = useState('active');
+
+  const { data: users, loading, refetch } = useFetchData(() => api.admin.getUsers({ limit: 500 }));
   const list = Array.isArray(users) ? users : [];
+  const weekAgo = Date.now() - 7 * 864e5;
+  const activeWeek = list.filter(u => u.last_active && new Date(u.last_active).getTime() > weekAgo).length;
+  const ts = v => (v ? new Date(v).getTime() : 0);
 
   const filtered = list.filter(u => {
     const name   = u.full_name || u.email || '';
@@ -242,9 +335,13 @@ export function AdminUsersPage() {
       name.toLowerCase().includes(search.toLowerCase()) ||
       u.email?.toLowerCase().includes(search.toLowerCase()) ||
       co.toLowerCase().includes(search.toLowerCase());
-    const matchF = filter === 'all' || role === filter || status === filter;
+    const matchF = filter === 'all' || role === filter || status === filter
+      || (filter === 'active this week' && ts(u.last_active) > weekAgo);
     return matchQ && matchF;
-  });
+  }).sort((a, b) => (sortBy === 'active'
+    ? ts(b.last_active) - ts(a.last_active) || ts(b.created_at) - ts(a.created_at)
+    : sortBy === 'views' ? (b.views_30d || 0) - (a.views_30d || 0) || ts(b.last_active) - ts(a.last_active)
+    : ts(b.created_at) - ts(a.created_at)));
 
   const handleExport = () => {
     if (!filtered.length) return;
@@ -252,6 +349,9 @@ export function AdminUsersPage() {
       { header: 'Name',       value: u => u.full_name || '' },
       { header: 'Email',      value: u => u.email || '' },
       { header: 'Phone',      value: u => u.phone_number || '' },
+      { header: 'Last active', value: u => csvDate(u.last_active) },
+      { header: 'Country',    value: u => u.country || '' },
+      { header: 'Product views (30 days)', value: u => u.views_30d || 0 },
       { header: 'Role',       value: u => u.role || '' },
       { header: 'Status',     value: u => (u.is_active === false ? 'suspended' : 'active') },
       { header: 'Company',    value: u => u.company || '' },
@@ -279,7 +379,7 @@ export function AdminUsersPage() {
     <div style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
       <PageHeader
         title="User Management"
-        subtitle={loading ? 'Loading…' : `${list.length} registered users`}
+        subtitle={loading ? 'Loading…' : `${list.length} registered users · ${activeWeek} active in the last 7 days`}
         accentColor={C.navy}
         onBack={() => navigate('/admin-dashboard')}
         action={
@@ -292,7 +392,7 @@ export function AdminUsersPage() {
       <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
         <SearchBar value={search} onChange={setSearch} placeholder="Search users, email, company…" />
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {['all', 'buyer', 'supplier', 'active', 'suspended'].map(f => (
+          {['all', 'buyer', 'supplier', 'active this week', 'active', 'suspended'].map(f => (
             <button key={f} onClick={() => setFilter(f)} style={{
               padding: '8px 15px', borderRadius: 3, fontSize: 12, fontWeight: 600, cursor: 'pointer',
               background: filter === f ? C.navy : '#FDF9F1',
@@ -302,14 +402,20 @@ export function AdminUsersPage() {
             }}>{f}</button>
           ))}
         </div>
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)} aria-label="Sort users"
+          style={{ padding: '8px 12px', borderRadius: 3, fontSize: 12, fontWeight: 600, border: `1.5px solid ${C.borderSoft}`, background: '#FDF9F1', color: C.inkSoft, cursor: 'pointer' }}>
+          <option value="active">Sort: recently active</option>
+          <option value="views">Sort: most product views (30 days)</option>
+          <option value="joined">Sort: newest sign-ups</option>
+        </select>
       </div>
 
       {loading ? <Spinner /> : filtered.length === 0 ? (
         <EmptyState icon={Users} title="No users found" desc={search ? 'Try a different search term' : 'No users registered yet'} />
       ) : (
         <div style={{ background: '#FDF9F1', borderRadius: 6, border: `1.5px solid ${C.borderSoft}`, overflowX: 'auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.3fr 1fr 1fr auto', minWidth: 860, padding: '11px 22px', borderBottom: `1px solid ${C.borderSoft}`, background: C.cream }}>
-            {['User', 'Company', 'Phone', 'Role', 'Status', 'Actions'].map(h => (
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.4fr 1.2fr 1.3fr 0.8fr 0.9fr auto', minWidth: 1020, padding: '11px 22px', borderBottom: `1px solid ${C.borderSoft}`, background: C.cream }}>
+            {['User', 'Company', 'Phone', 'Last active', 'Role', 'Status', 'Actions'].map(h => (
               <span key={h} style={{ fontSize: 10, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '.07em' }}>{h}</span>
             ))}
           </div>
@@ -319,7 +425,7 @@ export function AdminUsersPage() {
             const isSusp = status === 'suspended';
             return (
               <div key={u.id} style={{
-                display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.3fr 1fr 1fr auto', minWidth: 860,
+                display: 'grid', gridTemplateColumns: '2fr 1.4fr 1.2fr 1.3fr 0.8fr 0.9fr auto', minWidth: 1020,
                 padding: '15px 22px', borderBottom: `1px solid ${C.borderSoft}`,
                 alignItems: 'center', gap: 10, transition: 'background 0.12s',
               }}
@@ -340,6 +446,10 @@ export function AdminUsersPage() {
                 </div>
                 <div style={{ fontSize: 12, color: u.phone_number ? C.inkSoft : C.muted, fontFamily: u.phone_number ? 'monospace' : "'DM Sans', sans-serif" }}>
                   {u.phone_number || '—'}
+                </div>
+                <div title={u.last_active ? dateTime(u.last_active) : 'No activity recorded'}>
+                  <div style={{ fontSize: 12, color: u.last_active ? C.ink : C.muted, fontWeight: 500 }}>{timeAgo(u.last_active)}</div>
+                  <div style={{ fontSize: 11, color: C.muted }}>{u.country ? countryLabel(u.country) : ''}{u.views_30d ? ` · ${u.views_30d} views` : ''}</div>
                 </div>
                 <span style={{ justifySelf: 'start', fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 100, background: u.role === 'supplier' ? C.emeraldLt : C.navyLt, color: u.role === 'supplier' ? C.emerald : C.navy, textTransform: 'capitalize' }}>{u.role || '—'}</span>
                 <StatusBadge status={status} />
