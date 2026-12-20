@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Routes, Route, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { scrollPageTop } from "./utils/scrollTop";
+import { trackPageView } from "./utils/analytics";
 import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -60,6 +61,7 @@ export default function App() {
   useEffect(() => {
     const prev = lastPage.current;
     lastPage.current = location;
+    trackPageView(location.pathname, location.search); // every page change counts as a view in Google Analytics
     if (navType === "POP") return;
     if (navType === "REPLACE" && prev.pathname === location.pathname) return;
     if (location.hash) {

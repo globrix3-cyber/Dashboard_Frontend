@@ -6,6 +6,7 @@ import { store } from './app/store';
 import ErrorBoundary from './components/ErrorBoundary';
 import App from './App';
 import { initMonitoring } from './utils/monitoring';
+import { initAnalytics } from './utils/analytics';
 
 // After a new release the old page files are gone. If an open tab asks for one, reload once to get the new release.
 window.addEventListener('vite:preloadError', (event) => {
@@ -17,6 +18,7 @@ window.addEventListener('vite:preloadError', (event) => {
 window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem('gx-reloaded-for-update'), 10000));
 
 initMonitoring();
+initAnalytics();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

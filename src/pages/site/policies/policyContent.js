@@ -204,9 +204,10 @@ export const POLICY_CONTENT = {
         "open": false
       },
       {
-        "q": "5. Email, hosting & external services",
+        "q": "5. Email, hosting, analytics & external services",
         "a": [
-          "If you send an enquiry, the email service you use processes the message under its own terms. Website hosting and externally loaded fonts receive the technical requests needed to deliver their services, which may include an IP address and browser information. Some pages load fonts through Google Fonts."
+          "If you send an enquiry, the email service you use processes the message under its own terms. Website hosting and externally loaded fonts receive the technical requests needed to deliver their services, which may include an IP address and browser information. Some pages load fonts through Google Fonts.",
+          "The website uses Google Analytics to understand how visitors use it, such as which pages are opened and roughly where visits come from. Google Analytics sets cookies in your browser and processes this usage information under Google’s own terms. Globrixa does not send your name, email or phone number to Google Analytics. You can block these cookies in your browser settings or with Google’s opt-out add-on."
         ],
         "open": false
       },
@@ -232,7 +233,7 @@ export const POLICY_CONTENT = {
       {
         "q": "8. Other websites & future changes",
         "a": [
-          "Linked websites operate under their own privacy notices. Accounts, payment processing, analytics, marketing tools or new enquiry services would require this notice to be reviewed when introduced."
+          "Linked websites operate under their own privacy notices. New services such as payment processing or marketing tools would require this notice to be reviewed when introduced."
         ],
         "open": false
       }
