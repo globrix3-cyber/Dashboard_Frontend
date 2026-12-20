@@ -79,6 +79,7 @@ const supplierLinks = [
 
 const adminLinks = [
   { path: '/admin-dashboard',               label: 'Overview'        },
+  { path: '/admin-dashboard/traffic',       label: 'Website traffic' },
   { path: '/admin-dashboard/users',         label: 'Users'           },
   { path: '/admin-dashboard/companies',     label: 'Companies'       },
   { path: '/admin-dashboard/categories',    label: 'Categories'      },

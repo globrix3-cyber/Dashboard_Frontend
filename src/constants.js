@@ -60,6 +60,7 @@ export const allowedPathsByRole = {
     "/admin-dashboard/reports",
     "/admin-dashboard/enquiries",
     "/admin-dashboard/categories",
+    "/admin-dashboard/traffic",
     "/categories",
     "/products",
     "/products/:id",
