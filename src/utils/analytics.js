@@ -3,7 +3,8 @@
 // and only runs on the live site so local testing never pollutes the numbers.
 // No user details are sent: page address and title only. Admin pages are not tracked.
 
-const GA_ID   = import.meta.env.VITE_GA_ID || '';
+// Measurement ID of the "Globrixa India" web stream (public; it appears in every page anyway).
+const GA_ID   = import.meta.env.VITE_GA_ID || 'G-SRGNZ9JE3Y';
 const LIVE    = typeof window !== 'undefined' && /(^|\.)globrixa\.com$/.test(window.location.hostname);
 const SKIP    = /^\/admin-dashboard/;
 
