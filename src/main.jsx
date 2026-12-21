@@ -19,6 +19,8 @@ window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem
 
 initMonitoring();
 initAnalytics();
+// The product page adds its own Product data once it loads; drop the ready-made copy so it isn't there twice.
+document.querySelectorAll('script[data-prerender="product"]').forEach((el) => el.remove());
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

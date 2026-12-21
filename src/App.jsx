@@ -62,6 +62,8 @@ export default function App() {
     const prev = lastPage.current;
     lastPage.current = location;
     trackPageView(location.pathname, location.search); // every page change counts as a view in Google Analytics
+    // The ready-made page's schema.org data describes the first page only: drop it once the visitor moves on.
+    if (prev.pathname !== location.pathname) document.querySelectorAll('script[data-prerender]').forEach((el) => el.remove());
     if (navType === "POP") return;
     if (navType === "REPLACE" && prev.pathname === location.pathname) return;
     if (location.hash) {
