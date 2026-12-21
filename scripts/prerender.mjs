@@ -83,7 +83,9 @@ function page(template, { path: p, title, description, image, type = 'website', 
 }
 
 async function write(dist, p, html) {
-  const dir = path.join(dist, ...p.split('/').filter(Boolean));
+  const root = path.resolve(dist);
+  const dir = path.resolve(root, ...p.split('/').filter(Boolean));
+  if (!dir.startsWith(root + path.sep)) throw new Error(`refusing to write outside the build folder: ${p}`);
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, 'index.html'), html);
 }
@@ -307,7 +309,7 @@ export async function prerender({ dist, api, indexNowState }) {
   const started = Date.now();
   const template = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
   const [products, categories] = await Promise.all([getJson(`${api}/api/products`), getJson(`${api}/api/products/categories`)]);
-  const live = products.filter((p) => p && p.id && p.name && (p.status === undefined || p.status === 'active'));
+  const live = products.filter((p) => p && /^[A-Za-z0-9_-]{1,64}$/.test(String(p.id)) && p.name && (p.status === undefined || p.status === 'active'));
   const catalog = categories.filter((c) => c.in_catalog).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name));
 
   for (const p of live) await write(dist, productUrl(p), productPage(template, p));
