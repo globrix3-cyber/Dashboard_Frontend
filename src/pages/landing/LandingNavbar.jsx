@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { SUPPLIER_SIGNUP_OPEN } from '../../constants';
 import { useDispatch } from 'react-redux';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toggleLogin } from '../../features/auth/authSlice';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { CATEGORY_LINKS, useCategoryCounts, hasProducts } from './categoryLinks';
 
 const MOCHA = '#5B4632';
 const CREAM = '#FDF9F1';
@@ -24,8 +23,6 @@ const reset = { background: 'none', border: 'none', padding: 0, margin: 0, curso
 const outlinedBtn = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', border: '1px solid rgba(91,70,50,.396)', borderRadius: 3, fontSize: 14, fontWeight: 500, lineHeight: 1.4, letterSpacing: '.1px', color: MOCHA, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 };
 
 const createBtn = { ...reset, display: 'flex', alignItems: 'center', boxSizing: 'border-box', height: 48, background: MOCHA, border: `1px solid ${MOCHA}`, borderRadius: 3, color: CREAM, fontSize: 14.5, fontWeight: 600, lineHeight: 1.4, letterSpacing: '.1px', whiteSpace: 'nowrap', flexShrink: 0 };
-
-const navLink = { display: 'flex', alignItems: 'center', height: '100%', fontSize: 14, fontWeight: 400, lineHeight: 1.3, letterSpacing: '.05px', color: MOCHA, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 };
 
 function SearchIcon() {
   return (
@@ -58,10 +55,7 @@ function AnnouncementBar({ isMobile }) {
 export default function LandingNavbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
   const bp       = useBreakpoint();
-  const counts   = useCategoryCounts();
-  const NAV_ITEMS = CATEGORY_LINKS.filter(c => hasProducts(counts, c.root));
   const [query, setQuery]       = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   // The header stays on screen while scrolling (as it does after login). Publish its height so
@@ -121,7 +115,6 @@ export default function LandingNavbar() {
   /* ── Desktop (reference .trade-header, 901px and up) ───────────────── */
   if (!isPhone) {
     const wrap = { maxWidth: 1600, margin: '0 auto', boxSizing: 'border-box', paddingLeft: '4.5%', paddingRight: '4.5%' };
-    const navItem = { ...navLink, height: 52, fontSize: isCompact ? 13 : 14 };
     return (
       <>
         <style>{SEARCH_CSS}</style>
@@ -145,17 +138,6 @@ export default function LandingNavbar() {
               </button>
             </div>
           </div>
-          <nav aria-label="Categories" style={{ borderTop: '1px solid rgba(91,70,50,.082)' }}>
-            <div style={{ ...wrap, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: isCompact ? 24 : 32, minWidth: 0 }}>
-                <Link to="/" aria-current={location.pathname === '/' ? 'page' : undefined} style={{ ...navItem, boxShadow: `inset 0 -2px 0 ${MOCHA}` }}>Discover</Link>
-                {NAV_ITEMS.map(item => <Link key={item.label} to={item.to} style={navItem}>{item.label}</Link>)}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-                <Link to="/blog" style={navItem}>Blog</Link>
-              </div>
-            </div>
-          </nav>
         </header>
       </>
     );
@@ -197,12 +179,7 @@ export default function LandingNavbar() {
         {menuOpen && (
           <div id="gx-mobile-menu" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: CREAM, borderBottom: '1px solid rgba(91,70,50,.15)', boxShadow: '0 18px 28px rgba(91,70,50,.12)', padding: '16px 5% 24px', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 210px)', overflowY: 'auto' }}>
             <nav aria-label="Main navigation">
-              <div style={{ display: 'grid', gridTemplateColumns: bp.width <= 380 ? '1fr' : '1fr 1fr', columnGap: 24 }}>
-                <Link to="/" onClick={closeMenu} style={{ ...menuLink, fontWeight: 600 }}>Discover</Link>
-                {NAV_ITEMS.map(item => <Link key={item.label} to={item.to} onClick={closeMenu} style={menuLink}>{item.label}</Link>)}
-              </div>
-              <div style={{ height: 1, background: 'rgba(91,70,50,.13)', marginTop: 14 }} />
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 28, minHeight: 48, marginTop: 7 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 28, minHeight: 48 }}>
                 <Link to="/blog" onClick={closeMenu} style={menuInline}>Blog</Link>
                 {SUPPLIER_SIGNUP_OPEN && <button type="button" onClick={openSupplierRegister} style={{ ...reset, ...menuInline }}>Become a seller</button>}
               </div>

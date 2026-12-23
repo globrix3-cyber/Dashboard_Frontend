@@ -3,7 +3,7 @@ import { useLocation }   from 'react-router-dom';
 import LandingNavbar      from './landing/LandingNavbar';
 import HeroSection        from './landing/HeroSection';
 import BenefitsStrip      from './landing/BenefitsStrip';
-import CollectionsSection from './landing/CollectionsSection';
+import TrendingCategories from './landing/TrendingCategories';
 import NewThisWeek        from './landing/NewThisWeek';
 import WhyGlobrixa        from './landing/WhyGlobrixa';
 import AboutBanner        from './landing/AboutBanner';
@@ -51,7 +51,7 @@ export default function LandingPage() {
       <HeroSection />
       <BenefitsStrip />
       <AboutBanner />
-      <CollectionsSection />
+      <TrendingCategories />
       <RetailAudience />
       <ProcessSection />
       <NewThisWeek />

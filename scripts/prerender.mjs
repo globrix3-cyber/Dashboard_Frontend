@@ -308,7 +308,7 @@ async function indexNow(urls, statePath) {
 export async function prerender({ dist, api, indexNowState }) {
   const started = Date.now();
   const template = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
-  const [products, categories] = await Promise.all([getJson(`${api}/api/products`), getJson(`${api}/api/products/categories`)]);
+  const [products, categories] = await Promise.all([getJson(`${api}/api/products?full=1`), getJson(`${api}/api/products/categories`)]);
   const live = products.filter((p) => p && /^[A-Za-z0-9_-]{1,64}$/.test(String(p.id)) && p.name && (p.status === undefined || p.status === 'active'));
   const catalog = categories.filter((c) => c.in_catalog).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name));
 

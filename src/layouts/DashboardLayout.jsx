@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout, toggleLogin } from '../features/auth/authSlice';
 import { disconnectSocket } from '../services/socket';
@@ -8,7 +8,6 @@ import { api } from '../services/api';
 import { LogOut, Search, Bell, User, Tag } from 'lucide-react';
 import LandingNavbar from '../pages/landing/LandingNavbar';
 import LandingFooter from '../pages/landing/LandingFooter';
-import { CATEGORY_LINKS, useCategoryCounts, hasProducts } from '../pages/landing/categoryLinks';
 
 /* ── CSS variables injected once into :root ────────────────────────────────── */
 const CSS_VARS = `
@@ -164,10 +163,8 @@ function highlightMatch(text, q) {
 /* ── Signed-in header — same size and design language as the homepage header ── */
 function TopBar({ role }) {
   const navigate                      = useNavigate();
-  const location                      = useLocation();
   const dispatch                      = useDispatch();
   const bp                            = useBreakpoint();
-  const counts                        = useCategoryCounts();
   const { userName }                  = useSelector((s) => s.auth);
   const [menuOpen, setMenuOpen]       = useState(false);
   const [navOpen, setNavOpen]         = useState(false);
@@ -179,7 +176,6 @@ function TopBar({ role }) {
   const { links, homePath, searchPlaceholder, setupGuide } = ROLE_CONFIG[role];
   const messagesPath = `${homePath}/messages`;
   const isBuyer = role === 'buyer';
-  const navItems = CATEGORY_LINKS.filter(c => hasProducts(counts, c.root));
   const isPhone   = bp.width <= 900;
   const isCompact = bp.width > 900 && bp.width <= 1150;
 
@@ -320,7 +316,6 @@ function TopBar({ role }) {
       Get quote <Arrow size={17} />
     </button>
   );
-  const onHome = location.pathname === homePath;
 
   const announcement = (
     <div style={{ background: MOCHA, color: CHAMPAGNE, fontSize: isPhone ? 11 : 12, fontWeight: 400, letterSpacing: '.25px', lineHeight: 1.5 }}>
@@ -333,7 +328,6 @@ function TopBar({ role }) {
 
   /* ── Desktop / tablet (901px and up) ── */
   if (!isPhone) {
-    const navItem = { display: 'flex', alignItems: 'center', height: 52, fontSize: isCompact ? 13 : 14, fontWeight: 400, letterSpacing: '.05px', color: MOCHA, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 };
     return (
       <header className="gx-app-hdr" style={{ flexShrink: 0, position: 'relative', zIndex: 100, background: CREAM, borderBottom: '1px solid rgba(91,70,50,.133)' }}>
         <style>{focusCss}</style>
@@ -350,18 +344,6 @@ function TopBar({ role }) {
             {quoteBtn}
           </div>
         </div>
-        <nav aria-label="Categories" style={{ borderTop: '1px solid rgba(91,70,50,.082)' }}>
-          <div style={{ ...wrap, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: isCompact ? 24 : 32, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
-              <Link to={homePath} aria-current={onHome ? 'page' : undefined} style={{ ...navItem, boxShadow: onHome ? `inset 0 -2px 0 ${MOCHA}` : 'none' }}>Discover</Link>
-              {navItems.map(item => <Link key={item.label} to={item.to} style={navItem}>{item.label}</Link>)}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 28, flexShrink: 0 }}>
-              <Link to="/products" style={navItem}>All products</Link>
-              <Link to="/blog" style={navItem}>Blog</Link>
-            </div>
-          </div>
-        </nav>
       </header>
     );
   }
@@ -398,8 +380,7 @@ function TopBar({ role }) {
         <div id="gx-app-mobile-nav" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: CREAM, borderBottom: '1px solid rgba(91,70,50,.15)', boxShadow: '0 18px 28px rgba(91,70,50,.12)', padding: '12px 5% 20px', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 220px)', overflowY: 'auto', zIndex: 150 }}>
           <nav aria-label="Main navigation">
             <div style={{ display: 'grid', gridTemplateColumns: bp.width <= 380 ? '1fr' : '1fr 1fr', columnGap: 24 }}>
-              <Link to={homePath} onClick={() => setNavOpen(false)} style={{ ...menuLink, fontWeight: 600 }}>Discover</Link>
-              {navItems.map(item => <Link key={item.label} to={item.to} onClick={() => setNavOpen(false)} style={menuLink}>{item.label}</Link>)}
+              <Link to={homePath} onClick={() => setNavOpen(false)} style={{ ...menuLink, fontWeight: 600 }}>Home</Link>
               <Link to="/products" onClick={() => setNavOpen(false)} style={menuLink}>All products</Link>
               <Link to="/blog" onClick={() => setNavOpen(false)} style={menuLink}>Blog</Link>
               {setupGuide && <Link to="/contact" onClick={() => setNavOpen(false)} style={menuLink}>Contact us</Link>}

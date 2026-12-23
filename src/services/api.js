@@ -123,16 +123,18 @@ async function request(method, path, body) {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
+  // On a patchy mobile connection a request can drop. Reads are retried twice (after 0.7s and 2s)
+  // before we tell the visitor; anything that changes data is sent only once.
   let res;
-  try {
-    res = await fetch(url, {
-      method,
-      headers,
-      body: payload,
-    });
-  } catch (err) {
-    toast.error("Cannot connect to server. Please check your connection.");
-    throw new Error("Backend connection failed.");
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetch(url, { method, headers, body: payload });
+      break;
+    } catch {
+      if (method === 'GET' && attempt < 2) { await new Promise(r => setTimeout(r, attempt ? 2000 : 700)); continue; }
+      toast.error("Can't reach Globrixa right now. Please check your internet connection and try again.", { toastId: 'gx-offline' });
+      throw new Error("Backend connection failed.");
+    }
   }
 
   // Auto refresh on 401
