@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useCategoryCounts, hasProducts } from './categoryLinks';
 
 // "Trending Categories" from the client's reference site (globrixa-wholesale…chatgpt.site, Dec 2026):
-// a 4×2 grid of 3:4 portrait tiles (2 per row on phones) with an inset cream label that turns
+// a full-width 4×2 grid of 3:4 portrait tiles (2 per row on phones) with an inset cream label that turns
 // champagne on hover. Used on the homepage and, embedded, on the buyer's home after login.
 const CATEGORIES = [
   { name: 'Console Tables',     img: 'category-console-tables',     alt: 'Black stone console table with white veining' },
@@ -24,7 +24,7 @@ const CSS = `
 .gx-tc-all{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;width:176px;max-width:100%;height:44px;padding:0 16px;border-radius:3px;background:#5B4632;color:#FDF9F1;font:600 13px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:.1px;text-decoration:none;transition:background .2s,color .2s}
 .gx-tc-all:hover,.gx-tc-all:focus-visible{background:#F4D9A0;color:#5B4632}
 .gx-tc-all:focus-visible{outline:2px solid #C8792C;outline-offset:4px}
-.gx-tc-grid{--tc-bg:#FAF3E9;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 28px;max-width:1040px;margin-inline:auto;align-items:start}
+.gx-tc-grid{--tc-bg:#FAF3E9;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;align-items:start}
 .gx-tc-tile{display:block;position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:18px;transform:translateZ(0);background:var(--tc-bg);text-decoration:none;min-width:0}
 .gx-tc-photo{display:block;width:100%;height:100%;background:var(--tc-bg);isolation:isolate;transition:transform .45s ease}
 .gx-tc-photo>img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:darken}
@@ -37,12 +37,12 @@ const CSS = `
 .gx-tc-tile:hover>.gx-tc-photo{transform:scale(1.035)}
 .gx-tc-tile:hover .gx-tc-label,.gx-tc-tile:focus-visible .gx-tc-label{background:#F4D9A0}
 .gx-tc-tile:focus-visible{outline:2px solid #C8792C;outline-offset:6px}
-@media(max-width:1050px){.gx-tc-head h2{font-size:43px}.gx-tc-grid{gap:24px 18px}}
+@media(min-width:761px) and (max-width:1050px){.gx-tc-head h2{font-size:43px}.gx-tc-grid{gap:26px 24px}}
 @media(max-width:760px){
   .gx-tc{padding:42px 5% 43px}.gx-tc--embedded{padding:0}
   .gx-tc-head{margin-bottom:28px;gap:15px}
   .gx-tc-head h2{font-size:clamp(32px,6vw,42px)}
-  .gx-tc-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;gap:22px 16px}
+  .gx-tc-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;margin-inline:auto;gap:22px 16px}
   .gx-tc-tile{border-radius:16px}
   .gx-tc-label{left:9px;right:9px;bottom:9px;padding:10px;border-radius:7px;font-size:18px}
 }

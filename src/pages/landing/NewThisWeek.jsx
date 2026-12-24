@@ -53,6 +53,13 @@ function ProductCard({ product, bp }) {
   );
 }
 
+// A fresh random pick of 8 listed products on each visit, as on the buyer home after login.
+function pickRandom(list, n) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, n);
+}
+
 export default function NewThisWeek() {
   const bp = useLandingBreakpoint();
   const m  = bp.isMobile;
@@ -63,10 +70,10 @@ export default function NewThisWeek() {
   const [sort,     setSort]     = useState('featured');
 
   useEffect(() => {
-    api.getProducts({ limit: 8 })
+    api.getProducts()
       .then(res => {
         const list = Array.isArray(res) ? res : (res?.data ?? []);
-        setProducts(list.slice(0, 8));
+        setProducts(pickRandom(list.filter(p => p.images?.[0]?.image_url), 8));
       })
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
