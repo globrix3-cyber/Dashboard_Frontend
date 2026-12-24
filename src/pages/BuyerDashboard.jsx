@@ -33,7 +33,7 @@ export default function BuyerDashboard() {
       </div>
 
       <div style={{ marginTop: m ? 30 : 48 }}>
-        <TrendingCategories title="Find your next bestseller" />
+        <TrendingCategories />
       </div>
 
       <div style={{ maxWidth: 1600, margin: '0 auto', padding: m ? '0 5%' : '0 4.3%' }}>

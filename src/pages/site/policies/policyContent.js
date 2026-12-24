@@ -173,7 +173,8 @@ export const POLICY_CONTENT = {
       {
         "q": "1. Information you choose to share",
         "a": [
-          "The Contact Us form asks for your name, email, phone number, message and your choice about a call. Call permission is unchecked by default; a phone number is requested if you opt in. Your permission choice is included in the email draft. Globrixa receives these details when you send that email through your email app."
+          "Contact Us form: your name, company name, email, phone number, message and your choice about a phone call. Call permission is unchecked by default, and a phone number is required only if you give it. When you press send, these details are sent to Globrixa, stored securely, and the Globrixa team is notified by email so they can reply.",
+          "Buyer and seller accounts: your email address, a password (stored only in scrambled, non-readable form), your name, company name, a phone number if you add one, and your answers to the short sign-up questions. While you are signed in, Globrixa also records basic account activity, such as when you sign in, which products you view, and your approximate country and device type, to run your account, support you and improve the service."
         ],
         "open": true
       },
@@ -206,7 +207,7 @@ export const POLICY_CONTENT = {
       {
         "q": "5. Email, hosting, analytics & external services",
         "a": [
-          "If you send an enquiry, the email service you use processes the message under its own terms. Website hosting and externally loaded fonts receive the technical requests needed to deliver their services, which may include an IP address and browser information. Some pages load fonts through Google Fonts.",
+          "Emails from Globrixa, such as verification codes and enquiry notifications, are delivered through an email delivery provider. Website hosting and externally loaded fonts receive the technical requests needed to deliver their services, which may include an IP address and browser information. Some pages load fonts through Google Fonts.",
           "The website uses Google Analytics to understand how visitors use it, such as which pages are opened and roughly where visits come from. Google Analytics sets cookies in your browser and processes this usage information under Google’s own terms. Globrixa does not send your name, email or phone number to Google Analytics. You can block these cookies in your browser settings or with Google’s opt-out add-on."
         ],
         "open": false
