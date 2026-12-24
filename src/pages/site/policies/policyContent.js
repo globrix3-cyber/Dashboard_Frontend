@@ -179,16 +179,16 @@ export const POLICY_CONTENT = {
         "open": true
       },
       {
-        "q": "2. Enquiries & local downloads",
+        "q": "2. Quote requests, wishlist & messages",
         "a": [
-          "Buyer briefs, seller introductions and sourcing enquiries on this site are prepared as local downloads. Downloading one does not automatically send its contents to Globrixa or a supplier. Share only the business information needed for your enquiry."
+          "When a signed-in buyer sends a quote request, its details (such as product, quantity, requirements and any notes) are stored by Globrixa and shared with sellers registered on Globrixa so they can respond with quotes. Products you save to your wishlist, and messages exchanged through the platform, are stored with your account. Share only the business information needed for your enquiry."
         ],
         "open": false
       },
       {
         "q": "3. Information in your browser",
         "a": [
-          "Saved products and enquiry-basket quantities use your browser’s local storage. Those entries contain product IDs and quantities. They can remain between visits until you remove them through the site or clear this website’s browser data."
+          "This website keeps a few small entries in your browser’s local storage: sign-in details that keep you signed in on this device, your currency preference, and a random visitor number used only to count visits anonymously (it does not contain your name or contact details). Signing out removes the sign-in details. All entries can be removed by clearing this website’s browser data."
         ],
         "open": false
       },
