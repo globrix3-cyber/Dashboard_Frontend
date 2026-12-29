@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useLandingBreakpoint } from '../../hooks/useBreakpoint';
 
-const IMG_SRC = '/images/v4/hero-natural-chair.webp';
-const IMG_ALT = 'Light wooden armchair, sideboard and table in a calm, sunlit room';
+// Client reference, Dec 2026: sunlit living room with a cognac leather armchair.
+const IMG_SRC    = '/images/v5/hero-living-room-daylight-1915.webp';
+const IMG_SRCSET = '/images/v5/hero-living-room-daylight-960.webp 960w, /images/v5/hero-living-room-daylight-1915.webp 1915w';
+const IMG_ALT    = 'Sunlit living room with a cognac leather armchair, two wood coffee tables and lamps on a bookshelf, a coffee table and a cream stone console';
 const SERIF   = "'Canela', 'Cormorant Garamond', Georgia, serif";
 const MOCHA   = '#5B4632';
 
@@ -11,9 +13,9 @@ const ctaStyle = { display: 'inline-flex', alignItems: 'center', justifyContent:
 const hoverOn  = e => { e.currentTarget.style.background = '#2B2016'; };
 const hoverOff = e => { e.currentTarget.style.background = MOCHA; };
 
-// Mirrors the reference's .scene-hero rules: the photo keeps a 1915:821 ratio at
-// every width; the copy sits over it (left 5%, vertically centred) above 760px and
-// drops below it on phones. Sizes use the reference's clamp() expressions.
+// Mirrors the reference's .scene-hero rules: the photo keeps a 1915:821 ratio above 760px
+// (14:9, cropped from the right, on phones); the copy sits over it (left 5%, vertically
+// centred) above 760px and drops below it on phones. All text is mocha. Sizes use the reference's clamp() expressions.
 export default function HeroSection() {
   const bp = useLandingBreakpoint();
   const m = bp.isMobile, t = bp.isTablet;
@@ -27,10 +29,7 @@ export default function HeroSection() {
     margin: 0, lineHeight: m ? 1.7 : 1.6,
     fontSize: m ? 17 : t ? 18 : 'clamp(18px, 1.6vw, 23px)',
     maxWidth: m ? 'none' : 540,
-    // The reference paints this line white even on the cream phone layout (invisible);
-    // mocha keeps it readable there. Over the photo it stays white with a soft shadow.
-    color: m ? MOCHA : '#FFFFFF',
-    textShadow: m ? 'none' : '0 1px 2px rgba(43,32,22,.75), 0 0 6px rgba(43,32,22,.6), 0 0 14px rgba(43,32,22,.5), 0 0 28px rgba(43,32,22,.38)',
+    color: MOCHA,
   };
   const copy = m
     ? { position: 'relative', padding: '32px 6%' }
@@ -38,12 +37,8 @@ export default function HeroSection() {
 
   return (
     <section style={{ position: 'relative', width: '100%', overflow: 'hidden', isolation: 'isolate', background: '#FDF9F1' }}>
-      <img src={IMG_SRC} alt={IMG_ALT} loading="eager" fetchPriority="high" decoding="async"
-        style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '1915 / 821', objectFit: 'cover', objectPosition: 'center bottom' }} />
-      {!m && (
-        /* Very soft scrim behind the copy so the white subtitle stays readable on the pale wall. */
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 30% 10% at 19% 61%, rgba(43,32,22,.40) 0%, rgba(43,32,22,.2) 60%, rgba(43,32,22,0) 100%), radial-gradient(ellipse 42% 30% at 20% 63%, rgba(43,32,22,.22) 0%, rgba(43,32,22,.08) 55%, rgba(43,32,22,0) 100%)' }} />
-      )}
+      <img src={IMG_SRC} srcSet={IMG_SRCSET} sizes="100vw" width="1915" height="821" alt={IMG_ALT} loading="eager" fetchPriority="high" decoding="async"
+        style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: m ? '14 / 9' : '1915 / 821', objectFit: 'cover', objectPosition: m ? 'right center' : 'center bottom' }} />
       <div style={{ ...copy, boxSizing: 'border-box', color: MOCHA }}>
         <h1 style={h1}>From India<br /><span>with intention</span></h1>
         <p style={p}>Your next bestsellers start here.</p>

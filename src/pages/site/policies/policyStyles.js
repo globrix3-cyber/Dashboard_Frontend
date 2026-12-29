@@ -78,4 +78,8 @@ export const POLICY_CSS = `
 .policy-panel{scroll-margin-top:24px}
 /* The reference caps the page body at 1700px, so its 6% side padding stops growing at 102px. */
 @media(min-width:1101px){.policy-hub{padding-left:min(6%,102px);padding-right:min(6%,102px)}}
+
+/* Answers slide open and closed in browsers that can animate to height:auto (others open instantly). */
+@supports (interpolate-size: allow-keywords){.policy-hub{interpolate-size:allow-keywords}.policy-faq-item::details-content,.policy-terms-item::details-content{height:0;overflow:clip;transition:height .38s cubic-bezier(.4,0,.2,1),content-visibility .38s allow-discrete}.policy-faq-item[open]::details-content,.policy-terms-item[open]::details-content{height:auto}}
+@media(prefers-reduced-motion:reduce){.policy-faq-item::details-content,.policy-terms-item::details-content{transition:none}}
 `;

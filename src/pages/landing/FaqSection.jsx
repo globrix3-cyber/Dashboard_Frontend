@@ -25,11 +25,15 @@ function FaqItem({ faq, idx, open, onToggle, small }) {
           </span>
         </button>
       </h3>
-      {open && (
-        <div id={panelId} role="region" aria-labelledby={btnId} style={{ padding: small ? '0 18px 22px' : '0 79px 25px 25px' }}>
-          <p style={{ margin: 0, paddingTop: 3, maxWidth: 620, fontSize: small ? 13 : 14, lineHeight: 1.85, color: MUTED }}>{faq.a}</p>
+      {/* The answer slides open and closed (grid row 0fr ↔ 1fr) instead of appearing at once. */}
+      <div id={panelId} role="region" aria-labelledby={btnId} inert={!open}
+        className="gx-faq-panel" style={{ display: 'grid', gridTemplateRows: open ? '1fr' : '0fr', opacity: open ? 1 : 0, transition: 'grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease' }}>
+        <div style={{ overflow: 'hidden', minHeight: 0 }}>
+          <div style={{ padding: small ? '0 18px 22px' : '0 79px 25px 25px' }}>
+            <p style={{ margin: 0, paddingTop: 3, maxWidth: 620, fontSize: small ? 13 : 14, lineHeight: 1.85, color: MUTED }}>{faq.a}</p>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -55,6 +59,7 @@ export default function FaqSection() {
         </h2>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+        <style>{'@media (prefers-reduced-motion: reduce){.gx-faq-panel{transition:none!important}}'}</style>
         {FAQS.map((faq, i) => (
           <FaqItem key={faq.q} faq={faq} idx={i} small={le600} open={openIdx === i} onToggle={() => setOpenIdx(o => (o === i ? -1 : i))} />
         ))}
