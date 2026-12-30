@@ -43,7 +43,9 @@ export default function LandingFooter() {
   return (
     <footer className="gx-footer" style={{ background: '#5B4632', color: GOLD, borderTop: '1px solid #f4d9a045', padding: '54px 4.3% 0' }}>
       <style>{`
-        .gx-footer a.gx-fl:hover, .gx-footer a.gx-fr:hover > span { color: #FDF9F1; text-decoration: underline; text-underline-offset: 4px; }
+        /* !important: the links' colour and decoration are set inline, which a plain :hover rule can't override. */
+        .gx-footer a.gx-fl, .gx-footer a.gx-fr > span { transition: color .2s; }
+        .gx-footer a.gx-fl:hover, .gx-footer a.gx-fl:focus-visible, .gx-footer a.gx-fr:hover > span, .gx-footer a.gx-fr:focus-visible > span { color: #FDF9F1 !important; text-decoration: underline !important; text-underline-offset: 4px; }
         .gx-footer a:focus-visible { outline: 2px solid ${GOLD}; outline-offset: 3px; }
         .gx-footer .gx-social { transition: background .2s; }
         .gx-footer .gx-social:hover { background: #F4D9A01A; }
