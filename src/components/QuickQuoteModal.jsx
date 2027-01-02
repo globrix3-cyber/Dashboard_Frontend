@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { X } from 'lucide-react';
 import { api } from '../services/api';
 import { toggleLogin } from '../features/auth/authSlice';
+import { COUNTRY_CODES } from '../pages/site/contact/countryCodes';
 
 // "Get wholesale pricing" for visitors without an account: a short form on the product page.
 // It goes through the Contact us enquiry endpoint (saved, team emailed, listed under Admin >
@@ -25,6 +26,9 @@ const CSS = `
 .gx-qq-grid .wide{grid-column:1/-1}
 .gx-qq label{display:block;font-size:12.5px;font-weight:500;color:${INK}}
 .gx-qq label em{font-style:normal;font-weight:400;color:${MUTED}}
+.gx-qq-phone{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1.4fr);gap:12px}
+.gx-qq select{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 10px;border:1px solid #D9C7AE;border-radius:6px;background:#fff;color:${INK};font:15px/1.4 ${SANS};outline:none;cursor:pointer}
+.gx-qq select:focus{border-color:#C8792C;box-shadow:0 0 0 3px rgba(200,121,44,.15)}
 .gx-qq input,.gx-qq textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1px solid #D9C7AE;border-radius:6px;background:#fff;color:${INK};font:15px/1.4 ${SANS};outline:none}
 .gx-qq textarea{min-height:84px;resize:vertical}
 .gx-qq input:focus,.gx-qq textarea:focus{border-color:#C8792C;box-shadow:0 0 0 3px rgba(200,121,44,.15)}
@@ -79,10 +83,13 @@ export default function QuickQuoteModal({ product, image, onClose }) {
     if (sending || !formRef.current.reportValidity()) return;
     const d = new FormData(formRef.current);
     const v = (k) => String(d.get(k) || '').trim();
+    const national = v('phone');
+    const code = v('countryCode').split('|')[0];
+    const phone = national ? (national.startsWith('+') ? national : `${code} ${national}`) : '';
     setSending(true); setError('');
     try {
       await api.sendContactEnquiry({
-        name: v('name'), company: v('company'), email: v('email'), phone: v('phone'),
+        name: v('name'), company: v('company'), email: v('email'), phone,
         quantity: v('quantity'), message: v('message'), call_consent: consent,
         product_id: product.id, website: v('website'),
       });
@@ -119,8 +126,15 @@ export default function QuickQuoteModal({ product, image, onClose }) {
               <div className="gx-qq-grid">
                 <label>Your name<input ref={firstRef} name="name" autoComplete="name" required maxLength={80} /></label>
                 <label>Company name<input name="company" autoComplete="organization" required maxLength={120} /></label>
-                <label>Email<input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} /></label>
-                <label>Phone {!consent && <em>(optional)</em>}<input name="phone" type="tel" autoComplete="tel" inputMode="tel" required={consent} maxLength={25} pattern="\+?[0-9 \(\)\-]{6,25}" placeholder="+91 98765 43210" /></label>
+                <label className="wide">Email<input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} /></label>
+                <div className="wide gx-qq-phone">
+                  <label>Country code
+                    <select name="countryCode" autoComplete="tel-country-code" defaultValue="+1|United States">
+                      {COUNTRY_CODES.map(([code, country]) => <option key={`${code}|${country}`} value={`${code}|${country}`}>{`${code} · ${country}`}</option>)}
+                    </select>
+                  </label>
+                  <label>Phone {!consent && <em>(optional)</em>}<input name="phone" type="tel" autoComplete="tel-national" inputMode="tel" required={consent} maxLength={20} pattern="\+?[0-9 \(\)\-]{4,20}" placeholder="Phone number" /></label>
+                </div>
                 <label className="wide">Quantity needed<input name="quantity" required maxLength={60} placeholder="e.g. 100 pieces" /></label>
                 <label className="wide">Anything else? <em>(optional)</em><textarea name="message" maxLength={2000} placeholder="Finish, size, customisation, delivery country…" /></label>
                 <label className="wide gx-qq-consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{CONSENT_TEXT}</label>

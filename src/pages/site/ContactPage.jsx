@@ -234,7 +234,7 @@ function EnquiryForm() {
             <span className="contact-country-select">
               {/* Several countries share a calling code (+1, +44…), so each option's value pairs
                   code and country to keep them distinct; the code is read back on submit. */}
-              <select id="contactCountryCode" name="countryCode" autoComplete="tel-country-code" defaultValue="+91|India">
+              <select id="contactCountryCode" name="countryCode" autoComplete="tel-country-code" defaultValue="+1|United States">
                 {COUNTRY_CODES.map(([code, country]) => (
                   <option key={`${code}|${country}`} value={`${code}|${country}`}>{`${code} · ${country}`}</option>
                 ))}
