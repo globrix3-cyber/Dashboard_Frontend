@@ -16,7 +16,8 @@ const CONSENT_TEXT = 'I hereby provide my authorization to Globrixa to initiate 
 
 const CSS = `
 .gx-qq-back{position:fixed;inset:0;z-index:3000;background:rgba(43,32,22,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;animation:gxQqFade .18s ease}
-.gx-qq{position:relative;width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow-y:auto;background:#FDF9F1;border-radius:14px;box-shadow:0 24px 60px rgba(43,32,22,.3);padding:30px 30px 26px;box-sizing:border-box;font-family:${SANS};color:${INK};animation:gxQqUp .22s ease}
+.gx-qq{position:relative;width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;background:#F3E8D8;border-radius:14px;box-shadow:0 24px 60px rgba(43,32,22,.3);padding:30px 30px 26px;box-sizing:border-box;font-family:${SANS};color:${INK};animation:gxQqUp .22s ease}
+.gx-qq::-webkit-scrollbar{display:none}
 .gx-qq h2{margin:0 36px 6px 0;font-family:${SERIF};font-weight:300;font-size:32px;line-height:1.1;letter-spacing:-.5px}
 .gx-qq-sub{margin:0 0 18px;font-size:13.5px;line-height:1.6;color:${MUTED}}
 .gx-qq-product{display:flex;align-items:center;gap:12px;padding:10px;margin:0 0 18px;border:1px solid #E3D5C1;border-radius:8px;background:#fff}
@@ -41,7 +42,7 @@ const CSS = `
 .gx-qq-alt button{background:none;border:0;padding:0;color:${INK};font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .gx-qq-error{margin:14px 0 0;padding:10px 12px;border-radius:6px;background:#FBE9E4;color:#8A2E1C;font-size:13px;line-height:1.5}
 .gx-qq-close{position:absolute;top:16px;right:16px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:${INK};cursor:pointer}
-.gx-qq-close:hover{background:#F0E6D6}
+.gx-qq-close:hover{background:#E8D9C3}
 .gx-qq-close:focus-visible,.gx-qq-alt button:focus-visible,.gx-qq-send:focus-visible{outline:2px solid #C8792C;outline-offset:3px}
 .gx-qq-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 @keyframes gxQqFade{from{opacity:0}}
@@ -116,7 +117,7 @@ export default function QuickQuoteModal({ product, image, onClose }) {
           </div>
         ) : (
           <>
-            <h2 id="gx-qq-title">Get wholesale pricing</h2>
+            <h2 id="gx-qq-title">Get Wholesale Pricing</h2>
             <p className="gx-qq-sub">Tell us what you need and we&rsquo;ll send you a quote. No account needed.</p>
             <div className="gx-qq-product">
               {image && <img src={image} alt="" />}

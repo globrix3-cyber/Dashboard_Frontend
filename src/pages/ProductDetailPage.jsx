@@ -262,7 +262,7 @@ export default function ProductDetailPage() {
                 background: '#5B4632', color: '#FDF9F1', fontFamily: SANS, fontSize: 15, fontWeight: 600, letterSpacing: '.2px',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12, transition: 'background .15s, color .15s',
               }}>
-                {userRole ? 'Request quote' : 'Get wholesale pricing'}
+                {userRole ? 'Request quote' : 'Request For Wholesale Pricing'}
               </button>
             )}
 
