@@ -1,14 +1,14 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { descriptionHtml, toPlainText } from '../utils/richText';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { api } from '../services/api';
 import { useFetchData } from '../hooks/useFetchData';
 import { Spinner, EmptyState } from '../components/UI';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import { resolveImageUrl, imageProps } from '../utils/helpers';
 import usePageMeta from '../hooks/usePageMeta';
-import { toggleLogin } from '../features/auth/authSlice';
+import QuickQuoteModal from '../components/QuickQuoteModal';
 import { ChevronLeft, ChevronDown, ShoppingBag } from 'lucide-react';
 
 /* ── Design tokens (client palette) ────────────────────────────────────────── */
@@ -87,7 +87,6 @@ function MiniProductCard({ p, onClick }) {
 export default function ProductDetailPage() {
   const { id }       = useParams();
   const navigate     = useNavigate();
-  const dispatch     = useDispatch();
   const bp           = useBreakpoint();
   const { userRole } = useSelector(s => s.auth);
 
@@ -95,6 +94,7 @@ export default function ProductDetailPage() {
   const { data: allRaw }                  = useFetchData(() => api.getProducts());
 
   const [activeImg, setActiveImg] = useState(0);
+  const [quickOpen, setQuickOpen] = useState(false); // guests: "Get wholesale pricing" form, no account needed
   const [zoomOpen, setZoomOpen]   = useState(false); // client Canva p34: click the photo to enlarge
   const [prevId, setPrevId]       = useState(id);
 
@@ -159,11 +159,12 @@ export default function ProductDetailPage() {
   const similar = [...sameCategory, ...sameSupplier].slice(0, 4);
 
   const handleRequestQuote = () => {
-    if (!userRole) { dispatch(toggleLogin(true)); return; }
+    if (!userRole) { setQuickOpen(true); return; }
     navigate(`/buyer-dashboard/rfqs/new?product=${encodeURIComponent(product.id)}`);
   };
 
 
+  const closeQuick = () => setQuickOpen(false);
   const canQuote  = !userRole || userRole === 'buyer';
   const thumbSize = bp.isMobile ? 52 : 72;
   const stacked   = bp.isMobile || bp.isTablet;
@@ -223,6 +224,7 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
+          {quickOpen && <QuickQuoteModal product={product} image={resolveImageUrl(images[0]?.image_url, 160)} onClose={closeQuick} />}
           {zoomOpen && <PhotoViewer images={images} index={activeImg} onIndex={setActiveImg} onClose={() => setZoomOpen(false)} title={product.name} />}
 
           {/* Details */}
@@ -260,7 +262,7 @@ export default function ProductDetailPage() {
                 background: '#5B4632', color: '#FDF9F1', fontFamily: SANS, fontSize: 15, fontWeight: 600, letterSpacing: '.2px',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12, transition: 'background .15s, color .15s',
               }}>
-                {userRole ? 'Request quote' : 'Sign in to request a quote'}
+                {userRole ? 'Request quote' : 'Get wholesale pricing'}
               </button>
             )}
 
